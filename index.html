@@ -1,534 +1,518 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kéo thả đọc dữ liệu & Tạo lịch hẹn nhanh</title>
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Đọc văn bản & Tạo nhắc lịch sự kiện</title>
 
-        body {
-            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
-            background: linear-gradient(145deg, #f0f4fa 0%, #e6ecf5 100%);
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 16px;
-        }
+<!-- Thư viện đọc file -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
-        .app-container {
-            max-width: 1100px;
-            width: 100%;
-            background: rgba(255, 255, 255, 0.75);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border-radius: 32px;
-            box-shadow: 0 25px 40px -12px rgba(0, 20, 30, 0.35);
-            padding: 28px 30px 30px;
-            border: 1px solid rgba(255, 255, 255, 0.6);
-        }
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+    background: linear-gradient(145deg, #eef4fb, #dfe9f5);
+    min-height: 100vh; padding: 20px;
+    display: flex; justify-content: center;
+  }
+  .app {
+    max-width: 1150px; width: 100%;
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(12px);
+    border-radius: 28px; padding: 30px;
+    box-shadow: 0 25px 50px -15px rgba(10,40,60,0.35);
+    border: 1px solid rgba(255,255,255,0.7);
+  }
+  h1 { color: #123a52; font-size: 1.9rem; display: flex; align-items: center; gap: 12px; }
+  h1 .tag {
+    background: #1e6f8f; color: white; font-size: 0.8rem;
+    padding: 5px 14px; border-radius: 40px; font-weight: 500;
+  }
+  .sub { color: #517087; margin: 8px 0 24px; padding-left: 14px; border-left: 3px solid #2f8faa; }
 
-        h1 {
-            font-size: 1.9rem;
-            font-weight: 600;
-            color: #1a2e3f;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 8px;
-            letter-spacing: -0.02em;
-        }
+  .layout { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media(max-width: 780px){ .layout { grid-template-columns: 1fr; } }
 
-        h1 span {
-            background: #0d3b4f;
-            color: white;
-            font-size: 1.2rem;
-            padding: 4px 14px;
-            border-radius: 40px;
-            font-weight: 500;
-        }
+  .card {
+    background: white; border-radius: 22px; padding: 22px;
+    box-shadow: 0 8px 24px -10px rgba(20,60,90,0.25);
+  }
+  .card h3 { color: #1a3e52; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
 
-        .subhead {
-            color: #4b5f6e;
-            margin-bottom: 26px;
-            font-size: 1rem;
-            border-left: 3px solid #2f8faa;
-            padding-left: 16px;
-        }
+  /* Drop zone */
+  .drop {
+    border: 2px dashed #9dbdd1; border-radius: 22px;
+    padding: 30px 20px; text-align: center; cursor: pointer;
+    transition: 0.2s; min-height: 240px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: #f8fcff;
+  }
+  .drop:hover, .drop.over { background: #e0f0fa; border-color: #1d7a9c; }
+  .drop .ico { font-size: 3rem; margin-bottom: 10px; }
+  .drop p { color: #557b8f; font-size: 0.9rem; margin-top: 6px; }
+  .drop .formats { font-size: 0.75rem; color: #8ba7bb; margin-top: 10px; }
+  #fileName {
+    margin-top: 14px; background: #e5f2fa; padding: 6px 16px;
+    border-radius: 40px; font-size: 0.85rem; color: #145f7e;
+    max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
 
-        .layout {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 26px;
-        }
+  /* Kết quả trích xuất */
+  .result-box { margin-top: 8px; }
+  .date-item {
+    background: #f4faff; border-left: 4px solid #1e88b0;
+    padding: 12px 16px; border-radius: 10px; margin-bottom: 10px;
+    font-size: 0.92rem; color: #1d3d52;
+  }
+  .date-item.start { border-left-color: #2eaa6c; }
+  .date-item.end   { border-left-color: #d1453b; }
+  .date-item.ongoing{ border-left-color: #d1963b; }
+  .date-item .label { font-weight: 600; font-size: 0.75rem; text-transform: uppercase; opacity: 0.7; display: block; margin-bottom: 3px; }
+  .date-item .val { font-size: 1rem; font-weight: 600; color: #0e3246; }
+  .date-item .note { font-size: 0.82rem; color: #5a7a8d; margin-top: 4px; font-style: italic; }
 
-        @media (max-width: 750px) {
-            .layout {
-                grid-template-columns: 1fr;
-            }
-        }
+  .empty-hint { color: #8ba7bb; font-style: italic; font-size: 0.9rem; padding: 20px 0; text-align: center; }
 
-        /* Vùng kéo thả */
-        .drop-zone {
-            background: #ffffffd9;
-            border: 2px dashed #98b8cc;
-            border-radius: 26px;
-            padding: 26px 20px;
-            text-align: center;
-            transition: all 0.2s ease;
-            cursor: pointer;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            min-height: 220px;
-            box-shadow: 0 8px 18px -6px rgba(0, 0, 0, 0.08);
-        }
+  /* Nút */
+  .btn {
+    border: none; border-radius: 40px; padding: 14px 28px;
+    font-size: 1rem; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    transition: 0.2s;
+  }
+  .btn-primary { background: linear-gradient(135deg,#155e7a,#1e88b0); color: white; width: 100%; margin-top: 16px; }
+  .btn-primary:hover:not(:disabled) { background: linear-gradient(135deg,#0f4f68,#1a6f8f); transform: translateY(-1px); }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-secondary { background: #e9f3fa; color: #15607e; font-size: 0.85rem; padding: 8px 18px; }
+  .btn-secondary:hover { background: #d4e8f5; }
 
-        .drop-zone.drag-over {
-            background: #d9e9f5;
-            border-color: #1d7a9c;
-            border-style: solid;
-            transform: scale(1.01);
-            box-shadow: 0 12px 24px -8px rgba(18, 105, 140, 0.3);
-        }
+  .preview-content {
+    background: #f4f9fd; border-radius: 14px; padding: 14px;
+    max-height: 180px; overflow: auto; font-family: 'SF Mono', Menlo, monospace;
+    font-size: 0.8rem; color: #2d4d61; white-space: pre-wrap;
+    word-break: break-word; border: 1px solid #e0eaf3; margin-top: 10px;
+  }
 
-        .drop-zone .icon {
-            font-size: 3.4rem;
-            margin-bottom: 12px;
-            filter: drop-shadow(0 6px 8px rgba(0,0,0,0.1));
-        }
+  .toast {
+    position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(100px);
+    background: #1a3d4f; color: white; padding: 14px 28px; border-radius: 40px;
+    font-weight: 500; box-shadow: 0 15px 35px -10px rgba(0,20,30,0.5);
+    opacity: 0; transition: 0.3s; pointer-events: none; z-index: 999;
+    max-width: 90vw; text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-        .drop-zone h3 {
-            font-weight: 600;
-            color: #1f4357;
-            margin-bottom: 8px;
-        }
-
-        .drop-zone p {
-            color: #557b8f;
-            font-size: 0.92rem;
-            margin-bottom: 12px;
-        }
-
-        .file-info {
-            background: #e1eef7;
-            border-radius: 60px;
-            padding: 8px 20px;
-            font-size: 0.9rem;
-            color: #135f7a;
-            font-weight: 500;
-            max-width: 100%;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-
-        /* Khung dữ liệu */
-        .data-preview {
-            background: #ffffffd9;
-            border-radius: 26px;
-            padding: 20px;
-            box-shadow: 0 8px 18px -6px rgba(0, 0, 0, 0.08);
-            display: flex;
-            flex-direction: column;
-        }
-
-        .data-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 14px;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-
-        .data-header h3 {
-            font-size: 1.2rem;
-            font-weight: 600;
-            color: #1e3d50;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .btn-clear {
-            background: transparent;
-            border: 1px solid #cddce7;
-            border-radius: 30px;
-            padding: 6px 16px;
-            font-size: 0.8rem;
-            font-weight: 500;
-            color: #3c5e72;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-
-        .btn-clear:hover {
-            background: #e4eef6;
-            border-color: #92b5cc;
-        }
-
-        .preview-content {
-            background: #f5f9fe;
-            border-radius: 20px;
-            padding: 16px 18px;
-            min-height: 180px;
-            max-height: 260px;
-            overflow: auto;
-            font-size: 0.9rem;
-            font-family: 'SF Mono', 'Menlo', 'Cascadia Code', monospace;
-            white-space: pre-wrap;
-            word-break: break-word;
-            color: #1c3849;
-            border: 1px solid #dae7f0;
-            line-height: 1.5;
-        }
-
-        .preview-content .placeholder-text {
-            color: #8ba7bb;
-            font-family: 'Segoe UI', sans-serif;
-            font-style: italic;
-        }
-
-        /* Nút tạo lịch hẹn */
-        .action-section {
-            grid-column: 1 / -1;
-            display: flex;
-            justify-content: center;
-            margin-top: 8px;
-        }
-
-        .btn-schedule {
-            background: linear-gradient(135deg, #155e7a 0%, #1e7b9c 100%);
-            border: none;
-            border-radius: 60px;
-            padding: 18px 52px;
-            font-size: 1.25rem;
-            font-weight: 600;
-            color: white;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 14px;
-            cursor: pointer;
-            box-shadow: 0 14px 25px -8px #0f4d64b0, 0 0 0 1px rgba(255, 255, 255, 0.2) inset;
-            transition: all 0.2s;
-            letter-spacing: 0.3px;
-            width: 100%;
-            max-width: 420px;
-            margin: 0 auto;
-        }
-
-        .btn-schedule:hover {
-            background: linear-gradient(135deg, #0f4f68, #1a6f8f);
-            transform: scale(1.02);
-            box-shadow: 0 18px 30px -8px #0b3f52;
-        }
-
-        .btn-schedule:active {
-            transform: scale(0.98);
-        }
-
-        .btn-schedule .calendar-icon {
-            font-size: 1.5rem;
-        }
-
-        /* Toast thông báo */
-        .toast-message {
-            position: fixed;
-            bottom: 30px;
-            left: 50%;
-            transform: translateX(-50%) translateY(80px);
-            background: #1f3e4b;
-            color: white;
-            padding: 14px 32px;
-            border-radius: 60px;
-            font-weight: 500;
-            box-shadow: 0 12px 28px -6px #0b1e26;
-            opacity: 0;
-            transition: transform 0.25s, opacity 0.25s;
-            pointer-events: none;
-            z-index: 999;
-            font-size: 1rem;
-            max-width: 90vw;
-            text-align: center;
-            backdrop-filter: blur(8px);
-        }
-
-        .toast-message.show {
-            opacity: 1;
-            transform: translateX(-50%) translateY(0);
-        }
-
-        .badge-count {
-            background: #1f7a9e;
-            color: white;
-            border-radius: 40px;
-            padding: 2px 12px;
-            font-size: 0.8rem;
-            font-weight: 500;
-            margin-left: 8px;
-        }
-    </style>
+  .info-note {
+    background: #fff9e6; border: 1px solid #f0d98a;
+    border-radius: 12px; padding: 12px 16px; font-size: 0.85rem;
+    color: #7a5c00; margin-top: 16px;
+  }
+  .info-note strong { color: #5c4500; }
+</style>
 </head>
 <body>
+<div class="app">
+  <h1>📄 Đọc văn bản → 📅 Tạo nhắc lịch <span class="tag">Auto</span></h1>
+  <p class="sub">Hỗ trợ DOCX, DOC, PDF, XLSX, XLS, CSV, TXT — tự nhận diện ngày bắt đầu / ngày hết hạn trong văn bản tiếng Việt.</p>
 
-<div class="app-container">
-    <h1>
-        📋 Kéo thả đọc dữ liệu
-        <span>Lịch hẹn</span>
-    </h1>
-    <div class="subhead">
-        Kéo thả file CSV, JSON, TXT hoặc bất kỳ tệp văn bản nào để xem trước dữ liệu.
+  <div class="layout">
+    <!-- Cột trái: kéo thả + preview -->
+    <div class="card">
+      <h3>📂 Tải file văn bản</h3>
+      <div class="drop" id="drop">
+        <div class="ico">📥</div>
+        <strong>Kéo thả file vào đây</strong>
+        <p>hoặc click để chọn</p>
+        <div class="formats">DOCX · DOC · PDF · XLSX · XLS · CSV · TXT</div>
+        <div id="fileName">Chưa có file</div>
+        <input type="file" id="fileInput" hidden
+          accept=".doc,.docx,.pdf,.xls,.xlsx,.csv,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/plain,text/csv">
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px;">
+        <span style="font-size:0.8rem;color:#6d8a9c;">Nội dung trích xuất (xem trước)</span>
+        <button class="btn btn-secondary" id="clearBtn">Xóa</button>
+      </div>
+      <div class="preview-content" id="preview"><em style="color:#8ba7bb;">Chưa có dữ liệu...</em></div>
     </div>
 
-    <div class="layout">
-        <!-- Vùng kéo thả -->
-        <div class="drop-zone" id="dropZone">
-            <div class="icon">📂⬇️</div>
-            <h3>Kéo thả file vào đây</h3>
-            <p>hoặc click để chọn file</p>
-            <div class="file-info" id="fileInfo">Chưa có file nào</div>
-            <input type="file" id="fileInput" hidden accept=".csv,.json,.txt,.md,.log,.xml,.yaml,.yml,.html,.css,.js,text/*">
-        </div>
+    <!-- Cột phải: kết quả trích xuất + tạo lịch -->
+    <div class="card">
+      <h3>🔍 Mốc thời gian phát hiện</h3>
+      <div class="result-box" id="result">
+        <div class="empty-hint">Chưa phát hiện mốc thời gian nào.</div>
+      </div>
 
-        <!-- Xem trước dữ liệu -->
-        <div class="data-preview">
-            <div class="data-header">
-                <h3>📄 Xem trước dữ liệu <span class="badge-count" id="previewBadge">0 dòng</span></h3>
-                <button class="btn-clear" id="clearBtn">Xóa dữ liệu</button>
-            </div>
-            <div class="preview-content" id="previewContent">
-                <span class="placeholder-text">Chưa có dữ liệu — hãy kéo thả file.</span>
-            </div>
-        </div>
+      <button class="btn btn-primary" id="createEventBtn" disabled>
+        📅 Tạo sự kiện & nhắc nhở hàng ngày
+      </button>
 
-        <!-- Nút tạo lịch hẹn nhanh -->
-        <div class="action-section">
-            <button class="btn-schedule" id="scheduleBtn">
-                <span class="calendar-icon">📅</span>
-                Tạo lịch hẹn nhanh
-                <span style="font-size: 1.4rem; margin-left: 6px;">→</span>
-            </button>
-        </div>
+      <div class="info-note">
+        <strong>💡 Cách hoạt động:</strong> Web sẽ xuất file <code>.ics</code>.
+        Khi mở, <strong>iPhone (Lịch)</strong> hoặc <strong>Android (Google Calendar)</strong>
+        sẽ tự đề nghị thêm sự kiện với <strong>nhắc nhở lặp lại mỗi ngày</strong> trong khoảng thời gian diễn ra.
+      </div>
     </div>
+  </div>
 </div>
 
-<!-- Toast thông báo -->
-<div class="toast-message" id="toast"></div>
+<div class="toast" id="toast"></div>
 
 <script>
-    (function() {
-        // ----- DOM Elements -----
-        const dropZone = document.getElementById('dropZone');
-        const fileInput = document.getElementById('fileInput');
-        const fileInfo = document.getElementById('fileInfo');
-        const previewContent = document.getElementById('previewContent');
-        const previewBadge = document.getElementById('previewBadge');
-        const clearBtn = document.getElementById('clearBtn');
-        const scheduleBtn = document.getElementById('scheduleBtn');
-        const toastEl = document.getElementById('toast');
+/* =========================================================
+   1. CẤU HÌNH & TIỆN ÍCH
+   ========================================================= */
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
-        // ----- Biến lưu trữ dữ liệu hiện tại -----
-        let currentFileContent = '';      // Nội dung thô (string)
-        let currentFileName = '';         // Tên file
-        let currentFileSize = 0;          // bytes (chỉ để hiển thị)
+const $ = id => document.getElementById(id);
+const drop = $('drop'), fileInput = $('fileInput'), fileNameEl = $('fileName');
+const preview = $('preview'), result = $('result'), toastEl = $('toast');
+const createEventBtn = $('createEventBtn'), clearBtn = $('clearBtn');
 
-        // ----- Hàm hiển thị toast -----
-        function showToast(message, duration = 2800) {
-            toastEl.textContent = message;
-            toastEl.classList.add('show');
-            clearTimeout(window.toastTimer);
-            window.toastTimer = setTimeout(() => {
-                toastEl.classList.remove('show');
-            }, duration);
-        }
+let currentData = { text: '', events: [] };
 
-        // ----- Cập nhật badge số dòng -----
-        function updateLineCountBadge(content) {
-            if (!content || content.trim() === '') {
-                previewBadge.textContent = '0 dòng';
-                return;
-            }
-            // Đếm số dòng dựa trên ký tự xuống dòng
-            const lines = content.split(/\r?\n/);
-            // Nếu dòng cuối cùng rỗng (do kết thúc bằng \n) thì không tính
-            let count = lines.length;
-            if (lines[lines.length - 1] === '') count--;
-            if (count < 0) count = 0;
-            previewBadge.textContent = count + ' dòng';
-        }
+function showToast(msg, ms = 3000) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(window.__t);
+  window.__t = setTimeout(() => toastEl.classList.remove('show'), ms);
+}
 
-        // ----- Cập nhật giao diện xem trước -----
-        function updatePreview(content, fileName = '', fileSize = 0) {
-            currentFileContent = content;
-            currentFileName = fileName;
-            currentFileSize = fileSize;
+/* =========================================================
+   2. BỘ ĐỌC FILE ĐA ĐỊNH DẠNG
+   ========================================================= */
+async function readFile(file) {
+  const ext = file.name.split('.').pop().toLowerCase();
 
-            if (!content || content.trim() === '') {
-                previewContent.innerHTML = '<span class="placeholder-text">Chưa có dữ liệu — hãy kéo thả file.</span>';
-                fileInfo.textContent = 'Chưa có file nào';
-                previewBadge.textContent = '0 dòng';
-                return;
-            }
+  // PDF
+  if (ext === 'pdf') {
+    const buf = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+    let text = '';
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const page = await pdf.getPage(i);
+      const content = await page.getTextContent();
+      text += content.items.map(it => it.str).join(' ') + '\n';
+    }
+    return text;
+  }
 
-            // Hiển thị nội dung (giới hạn 5000 ký tự để tránh treo trình duyệt)
-            const maxDisplayLength = 5000;
-            let displayText = content;
-            let truncated = false;
-            if (content.length > maxDisplayLength) {
-                displayText = content.slice(0, maxDisplayLength);
-                truncated = true;
-            }
+  // DOCX
+  if (ext === 'docx') {
+    const buf = await file.arrayBuffer();
+    const result = await mammoth.extractRawText({ arrayBuffer: buf });
+    return result.value;
+  }
 
-            // Tạo text node an toàn, tránh XSS
-            previewContent.textContent = displayText;
-            if (truncated) {
-                previewContent.textContent += '\n\n... (còn nữa, file quá dài)';
-            }
+  // DOC (cũ) — chỉ đọc thô, có thể lỗi với file phức tạp
+  if (ext === 'doc') {
+    const buf = await file.arrayBuffer();
+    try {
+      return new TextDecoder('utf-8', { fatal: false }).decode(buf);
+    } catch {
+      return '⚠️ File .doc cũ không được hỗ trợ đầy đủ. Vui lòng chuyển sang .docx.';
+    }
+  }
 
-            // Hiển thị thông tin file
-            const sizeKB = (fileSize / 1024).toFixed(1);
-            fileInfo.textContent = `${fileName} (${sizeKB} KB)`;
-            // Cập nhật badge số dòng dựa trên toàn bộ nội dung (không cắt)
-            updateLineCountBadge(content);
-        }
+  // Excel
+  if (['xlsx', 'xls', 'csv'].includes(ext)) {
+    const buf = await file.arrayBuffer();
+    const wb = XLSX.read(buf, { type: 'array' });
+    let text = '';
+    wb.SheetNames.forEach(sheet => {
+      const csv = XLSX.utils.sheet_to_csv(wb.Sheets[sheet], { FS: ' | ' });
+      text += csv + '\n';
+    });
+    return text;
+  }
 
-        // ----- Xử lý file khi được chọn hoặc kéo thả -----
-        function handleFile(file) {
-            if (!file) return;
+  // TXT / mặc định
+  return await file.text();
+}
 
-            // Kiểm tra kích thước tối đa (tránh file quá lớn gây treo)
-            const MAX_SIZE = 5 * 1024 * 1024; // 5MB
-            if (file.size > MAX_SIZE) {
-                showToast('⚠️ File quá lớn (giới hạn 5MB). Vui lòng chọn file nhỏ hơn.', 3500);
-                return;
-            }
+/* =========================================================
+   3. TRÍCH XUẤT NGÀY THÁNG TIẾNG VIỆT
+   ========================================================= */
+// Chuẩn hoá tiếng Việt có dấu → để regex dễ match (vẫn giữ nguyên gốc để hiển thị)
+function norm(s) {
+  return s.normalize('NFC')
+          .replace(/\s+/g, ' ')
+          .trim();
+}
 
-            const reader = new FileReader();
+// Regex ngày dạng: "ngày 27 tháng 11 năm 2026"
+const RE_DMY_TEXT = /ngày\s+(\d{1,2})\s+tháng\s+(\d{1,2})\s+năm\s+(\d{4})/gi;
+// Regex ngày dạng: dd/mm/yyyy hoặc dd-mm-yyyy
+const RE_DMY_SLASH = /(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/g;
 
-            reader.onload = (e) => {
-                const content = e.target.result;
-                // Kiểm tra nội dung có phải text không (nếu là binary sẽ có ký tự lạ)
-                // Nhưng vẫn hiển thị, chỉ cảnh báo nhẹ
-                try {
-                    updatePreview(content, file.name, file.size);
-                    showToast(`✅ Đã đọc file: ${file.name}`, 2200);
-                } catch (err) {
-                    showToast('❌ Lỗi khi đọc nội dung file.', 3000);
-                }
-            };
+function parseDate(d, m, y) {
+  const dt = new Date(parseInt(y), parseInt(m) - 1, parseInt(d));
+  return isNaN(dt.getTime()) ? null : dt;
+}
 
-            reader.onerror = () => {
-                showToast('❌ Không thể đọc file. Vui lòng thử lại.', 3000);
-                updatePreview('', '', 0);
-            };
+function fmtVN(dt) {
+  return `${String(dt.getDate()).padStart(2,'0')}/${String(dt.getMonth()+1).padStart(2,'0')}/${dt.getFullYear()}`;
+}
 
-            // Đọc dưới dạng text
-            reader.readAsText(file, 'UTF-8');
-        }
+/**
+ * Tìm tất cả ngày + ngữ cảnh xung quanh
+ * → phân loại: start (bắt đầu), end (hết hạn), deadline (đến hết ngày...)
+ */
+function extractDates(rawText) {
+  const text = norm(rawText);
+  const matches = [];
 
-        // ----- Xử lý sự kiện kéo thả -----
-        dropZone.addEventListener('dragover', (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            dropZone.classList.add('drag-over');
-        });
+  // Thu thập mọi ngày + vị trí
+  const collect = (regex, builder) => {
+    regex.lastIndex = 0;
+    let m;
+    while ((m = regex.exec(text)) !== null) {
+      const dt = builder(m);
+      if (dt) matches.push({ date: dt, index: m.index, raw: m[0] });
+    }
+  };
+  collect(RE_DMY_TEXT,  m => parseDate(m[1], m[2], m[3]));
+  collect(RE_DMY_SLASH, m => parseDate(m[1], m[2], m[3]));
 
-        dropZone.addEventListener('dragleave', (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            dropZone.classList.remove('drag-over');
-        });
+  // Loại trùng
+  const uniq = [];
+  const seen = new Set();
+  for (const item of matches) {
+    const key = item.date.toISOString() + '|' + item.index;
+    if (!seen.has(key)) { seen.add(key); uniq.push(item); }
+  }
+  uniq.sort((a, b) => a.index - b.index);
 
-        dropZone.addEventListener('drop', (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            dropZone.classList.remove('drag-over');
+  // Gắn nhãn ngữ nghĩa dựa trên 60 ký tự xung quanh
+  const events = uniq.map(item => {
+    const ctx = text.slice(Math.max(0, item.index - 80), item.index + 80).toLowerCase();
+    let type = 'other', note = '';
 
-            const files = e.dataTransfer.files;
-            if (files.length > 0) {
-                handleFile(files[0]);
-            }
-        });
+    if (/đến hết ngày|tới hết ngày|hạn cuối|deadline|hết hạn|kết thúc/.test(ctx)) {
+      type = 'end'; note = 'Ngày cuối cùng (deadline — đến hết ngày này)';
+    } else if (/từ nay đến|từ ngày|bắt đầu|khởi tranh|khai mạc/.test(ctx)) {
+      type = 'start'; note = 'Ngày bắt đầu / mốc khởi đầu';
+    } else if (/diễn ra|tổ chức|thời gian/.test(ctx)) {
+      type = 'ongoing'; note = 'Mốc thời gian diễn ra';
+    }
 
-        // Click vào vùng drop để mở file dialog
-        dropZone.addEventListener('click', () => {
-            fileInput.click();
-        });
+    return {
+      date: item.date,
+      type,
+      note,
+      context: text.slice(Math.max(0, item.index - 40), item.index + 40).trim()
+    };
+  });
 
-        // Xử lý khi chọn file qua input
-        fileInput.addEventListener('change', (e) => {
-            if (e.target.files.length > 0) {
-                handleFile(e.target.files[0]);
-            }
-            // Reset input để có thể chọn lại cùng file
-            fileInput.value = '';
-        });
+  return events;
+}
 
-        // ----- Xóa dữ liệu -----
-        clearBtn.addEventListener('click', () => {
-            updatePreview('', '', 0);
-            fileInput.value = '';
-            showToast('🧹 Đã xóa dữ liệu và file hiện tại.', 1800);
-        });
+/* =========================================================
+   4. HIỂN THỊ KẾT QUẢ
+   ========================================================= */
+function renderResult(events, text) {
+  if (!events.length) {
+    result.innerHTML = '<div class="empty-hint">Chưa phát hiện mốc thời gian nào.</div>';
+    createEventBtn.disabled = true;
+    return;
+  }
 
-        // ----- Nút tạo lịch hẹn nhanh -----
-        scheduleBtn.addEventListener('click', () => {
-            // Kiểm tra xem có dữ liệu chưa
-            if (!currentFileContent || currentFileContent.trim() === '') {
-                showToast('📭 Chưa có dữ liệu. Vui lòng kéo thả file trước khi tạo lịch hẹn.', 3000);
-                return;
-            }
+  // Ưu tiên: start sớm nhất + end muộn nhất
+  const starts = events.filter(e => e.type === 'start').sort((a,b)=>a.date-b.date);
+  const ends   = events.filter(e => e.type === 'end').sort((a,b)=>b.date-a.date);
 
-            // Tạo nội dung lịch hẹn nhanh dựa trên dữ liệu (mô phỏng)
-            // Trong thực tế có thể mở modal, gửi API, hoặc tạo file .ics
-            const now = new Date();
-            const dateStr = now.toLocaleDateString('vi-VN');
-            const timeStr = now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+  let html = '';
 
-            // Lấy vài dòng đầu tiên của dữ liệu để đưa vào "ghi chú"
-            const lines = currentFileContent.split(/\r?\n/).filter(line => line.trim() !== '');
-            const sampleLines = lines.slice(0, 3).join(' | ');
-            const previewNote = sampleLines.length > 80 ? sampleLines.slice(0, 80) + '…' : sampleLines;
+  // Xác định khoảng sự kiện
+  let finalStart = starts[0]?.date || null;
+  let finalEnd   = ends[0]?.date   || null;
 
-            // Hiển thị thông báo (giả lập tạo lịch hẹn)
-            const message = `📅 Đã tạo lịch hẹn nhanh lúc ${timeStr} ngày ${dateStr}\n` +
-                            `📎 Dựa trên file: ${currentFileName || 'không tên'}\n` +
-                            `📋 Trích xuất: ${previewNote || '(dữ liệu trống)'}`;
+  // Nếu không rõ start/end → dùng min/max của tất cả
+  if (!finalStart || !finalEnd) {
+    const all = [...events].sort((a,b)=>a.date-b.date);
+    if (!finalStart) finalStart = all[0].date;
+    if (!finalEnd)   finalEnd   = all[all.length-1].date;
+  }
 
-            // Toast dài hơn, có thể hiển thị thêm thông tin
-            showToast(`✅ Tạo lịch hẹn thành công! (${timeStr} - ${dateStr})`, 3500);
+  // Sự kiện chính
+  html += `<div class="date-item start">
+    <span class="label">🟢 Ngày bắt đầu</span>
+    <span class="val">${fmtVN(finalStart)}</span>
+    ${starts[0] ? `<div class="note">${starts[0].note}</div>` : ''}
+  </div>`;
 
-            // Ghi log ra console để minh họa (có thể thay bằng API thực tế)
-            console.log('=== TẠO LỊCH HẸN NHANH ===');
-            console.log('Thời gian:', timeStr, dateStr);
-            console.log('File:', currentFileName);
-            console.log('Dữ liệu mẫu:', previewNote);
-            console.log('Toàn bộ nội dung (dòng đầu):', lines[0] || '');
-            console.log('===========================');
+  html += `<div class="date-item end">
+    <span class="label">🔴 Ngày kết thúc (hạn cuối)</span>
+    <span class="val">${fmtVN(finalEnd)}</span>
+    <div class="note">Thông báo sẽ kéo dài đến hết ngày này (23:59).</div>
+  </div>`;
 
-            // Tạo hiệu ứng nhẹ cho nút
-            scheduleBtn.style.transform = 'scale(0.97)';
-            setTimeout(() => { scheduleBtn.style.transform = ''; }, 150);
-        });
+  // Các mốc phụ
+  const others = events.filter(e =>
+    e.date.getTime() !== finalStart.getTime() &&
+    e.date.getTime() !== finalEnd.getTime()
+  );
+  if (others.length) {
+    html += `<div style="font-size:0.8rem;color:#6d8a9c;margin:10px 0 6px;">Mốc khác trong văn bản:</div>`;
+    others.forEach(e => {
+      html += `<div class="date-item ${e.type}">
+        <span class="label">${e.type === 'start' ? '🟢' : e.type === 'end' ? '🔴' : '🟡'} ${fmtVN(e.date)}</span>
+        <div class="note">${e.context}</div>
+      </div>`;
+    });
+  }
 
-        // ----- Khởi tạo ban đầu -----
-        updatePreview('', '', 0);
+  result.innerHTML = html;
 
-        // Ngăn trình duyệt mở file khi kéo thả vào vùng khác
-        window.addEventListener('dragover', (e) => e.preventDefault());
-        window.addEventListener('drop', (e) => e.preventDefault());
+  // Lưu lại để tạo ICS
+  currentData.events = [{ start: finalStart, end: finalEnd }];
+  createEventBtn.disabled = false;
+}
 
-        // (Tùy chọn) Hiển thị hướng dẫn nhỏ
-        console.log('💡 Kéo thả file CSV, JSON, TXT để xem trước. Nhấn "Tạo lịch hẹn nhanh" để thực hiện.');
-    })();
+/* =========================================================
+   5. XỬ LÝ FILE
+   ========================================================= */
+async function handleFile(file) {
+  if (!file) return;
+  if (file.size > 15 * 1024 * 1024) {
+    showToast('⚠️ File quá lớn (giới hạn 15MB).', 3500);
+    return;
+  }
+  fileNameEl.textContent = `📎 ${file.name}`;
+  preview.innerHTML = '<em style="color:#8ba7bb;">Đang đọc file...</em>';
+  result.innerHTML = '<div class="empty-hint">Đang phân tích...</div>';
+  createEventBtn.disabled = true;
+
+  try {
+    const text = await readFile(file);
+    currentData.text = text;
+
+    // Preview
+    const show = text.length > 4000 ? text.slice(0,4000) + '\n\n… (còn nữa)' : text;
+    preview.textContent = show || '(File trống)';
+
+    // Trích xuất
+    const events = extractDates(text);
+    renderResult(events, text);
+
+    if (events.length) {
+      showToast(`✅ Phát hiện ${events.length} mốc thời gian.`, 2500);
+    } else {
+      showToast('⚠️ Không tìm thấy ngày tháng trong văn bản.', 3000);
+    }
+  } catch (err) {
+    console.error(err);
+    showToast('❌ Lỗi đọc file: ' + err.message, 4000);
+    preview.textContent = 'Lỗi: ' + err.message;
+  }
+}
+
+/* =========================================================
+   6. TẠO FILE .ICS (iCalendar) — tương thích iOS & Android
+   ========================================================= */
+function buildICS(event) {
+  const { start, end } = event;
+
+  // Sự kiện bắt đầu lúc 08:00 ngày start, kết thúc 23:59 ngày end
+  const dtStart = new Date(start.getFullYear(), start.getMonth(), start.getDate(), 8, 0, 0);
+  const dtEnd   = new Date(end.getFullYear(),   end.getMonth(),   end.getDate(),   23, 59, 0);
+
+  const toICSDate = d =>
+    d.getFullYear() +
+    String(d.getMonth()+1).padStart(2,'0') +
+    String(d.getDate()).padStart(2,'0') + 'T' +
+    String(d.getHours()).padStart(2,'0') +
+    String(d.getMinutes()).padStart(2,'0') + '00';
+
+  const uid = 'event-' + Date.now() + '@webapp.local';
+  const stamp = toICSDate(new Date()).replace(/[-:]/g, '');
+
+  // VALARM lặp hàng ngày (DURATION + REPEAT)
+  // iPhone & Google Calendar đều hỗ trợ.
+  // Nhắc 08:00 mỗi ngày trong khoảng start→end.
+  const totalDays = Math.floor((dtEnd - dtStart) / 86400000) + 1;
+
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//WebReader//Event Reminder//VI',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+    'BEGIN:VEVENT',
+    `UID:${uid}`,
+    `DTSTAMP:${stamp}`,
+    `DTSTART:${toICSDate(dtStart)}`,
+    `DTEND:${toICSDate(dtEnd)}`,
+    'SUMMARY:📌 Nhắc sự kiện: Hạn chót trong văn bản',
+    'DESCRIPTION:Sự kiện được tạo tự động từ văn bản đã tải lên.\\nNhắc nhở hàng ngày trong suốt thời gian diễn ra.',
+    'LOCATION:Việt Nam',
+    'STATUS:CONFIRMED',
+    'TRANSP:OPAQUE',
+    // Nhắc trước 0 phút lúc 08:00, lặp hàng ngày
+    'BEGIN:VALARM',
+    'TRIGGER;RELATED=START:PT0M',
+    'ACTION:DISPLAY',
+    'DESCRIPTION:🔔 Nhắc sự kiện hôm nay',
+    `DURATION:P${totalDays}D`,
+    `REPEAT:${Math.max(0, totalDays - 1)}`,
+    'END:VALARM',
+    'END:VEVENT',
+    'END:VCALENDAR'
+  ];
+
+  return lines.join('\r\n');
+}
+
+function downloadICS(icsText, filename) {
+  const blob = new Blob([icsText], { type: 'text/calendar;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 500);
+}
+
+/* =========================================================
+   7. SỰ KIỆN UI
+   ========================================================= */
+drop.addEventListener('click', () => fileInput.click());
+drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+drop.addEventListener('drop', e => {
+  e.preventDefault(); drop.classList.remove('over');
+  if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+});
+fileInput.addEventListener('change', e => {
+  if (e.target.files.length) handleFile(e.target.files[0]);
+  fileInput.value = '';
+});
+
+clearBtn.addEventListener('click', () => {
+  currentData = { text: '', events: [] };
+  fileNameEl.textContent = 'Chưa có file';
+  preview.innerHTML = '<em style="color:#8ba7bb;">Chưa có dữ liệu...</em>';
+  result.innerHTML = '<div class="empty-hint">Chưa phát hiện mốc thời gian nào.</div>';
+  createEventBtn.disabled = true;
+  showToast('🧹 Đã xóa dữ liệu.', 1800);
+});
+
+createEventBtn.addEventListener('click', () => {
+  if (!currentData.events.length) return;
+  const ev = currentData.events[0];
+  const ics = buildICS(ev);
+  const name = `nhac-su-kien-${fmtVN(ev.start).replace(/\//g,'-')}-den-${fmtVN(ev.end).replace(/\//g,'-')}.ics`;
+  downloadICS(ics, name);
+  showToast('📥 Đã tải file .ics — mở để thêm vào Lịch.', 4000);
+});
+
+/* Ngăn trình duyệt mở file khi kéo vào ngoài vùng */
+window.addEventListener('dragover', e => e.preventDefault());
+window.addEventListener('drop', e => e.preventDefault());
 </script>
 </body>
 </html>
