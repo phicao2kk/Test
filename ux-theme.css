@@ -1,0 +1,237 @@
+/* =========================================================
+   UX-THEME.CSS - S-STORES
+   Giao diện dùng chung (kính mờ, lưới, aurora, viền gradient)
+   + chế độ TIẾT KIỆM cho máy yếu: html[data-perf="low"]
+   Nạp SAU style của trang. Selector cố ý có "html" phía trước
+   để thắng cả Tailwind CDN (được chèn vào cuối <head>).
+   ========================================================= */
+
+/* ---------- 1. TOKENS ---------- */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --ux-page:#0b0f19; --ux-surface:#131b2e; --ux-surface-2:#182139; --ux-surface-3:#222A44;
+  --ux-ink:#F4F0E8; --ux-ink-2:rgba(244,240,232,.74); --ux-ink-3:rgba(244,240,232,.48);
+  --ux-line:rgba(255,255,255,.09); --ux-line-2:rgba(255,255,255,.18);
+  --ux-accent:#B7A4FF; --ux-accent-2:#7DB4FF; --ux-accent-soft:rgba(183,164,255,.15);
+  --ux-accent-ink:#0B0C12;
+  --ux-glass:rgba(19,27,46,.62); --ux-glass-strong:rgba(19,27,46,.78);
+  --ux-shadow:rgba(0,0,0,.45); --ux-shadow-strong:rgba(0,0,0,.72);
+  --ux-brand:#8b5cf6;
+}
+html[data-theme="light"] {
+  color-scheme: light;
+  --ux-page:#F4F2EE; --ux-surface:#FFFFFF; --ux-surface-2:#F5F3EF; --ux-surface-3:#EAE7E1;
+  --ux-ink:#16151B; --ux-ink-2:#57535F; --ux-ink-3:#8E8A97;
+  --ux-line:rgba(22,21,27,.09); --ux-line-2:rgba(22,21,27,.17);
+  --ux-accent:#6A57F2; --ux-accent-2:#2F8FE0; --ux-accent-soft:rgba(106,87,242,.12);
+  --ux-accent-ink:#FFFFFF;
+  --ux-glass:rgba(255,255,255,.62); --ux-glass-strong:rgba(255,255,255,.82);
+  --ux-shadow:rgba(40,30,80,.14); --ux-shadow-strong:rgba(40,30,80,.3);
+  --ux-brand:#6A57F2;
+}
+:root {
+  --ux-ease: cubic-bezier(.2,.8,.2,1);
+  --ux-spring: cubic-bezier(.34,1.45,.64,1);
+  --ux-grad: linear-gradient(120deg,#7B61FF,#3D8BFF 55%,#1FB89A);
+}
+@property --ux-a { syntax:'<angle>'; inherits:false; initial-value:0deg; }
+@keyframes ux-rot { to { --ux-a: 360deg; } }
+@keyframes ux-beam { to { --ux-b: 360deg; } }
+@property --ux-b { syntax:'<angle>'; inherits:false; initial-value:0deg; }
+
+/* ---------- 2. NỀN ---------- */
+html body {
+  background-color: var(--ux-page) !important;
+  background-image: radial-gradient(85% 60% at 50% 100%, color-mix(in srgb, var(--ux-accent) 14%, transparent), transparent 72%) !important;
+  background-attachment: fixed !important;
+  color: var(--ux-ink);
+  transition: background-color .45s var(--ux-ease), color .35s var(--ux-ease);
+}
+.ux-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.ux-bg::before {
+  content: ""; position: absolute; inset: 0;
+  background-image: linear-gradient(var(--ux-line) 1px, transparent 1px), linear-gradient(90deg, var(--ux-line) 1px, transparent 1px);
+  background-size: 28px 28px; background-position: center;
+  -webkit-mask: radial-gradient(75% 65% at 50% 45%, #000 30%, transparent 90%);
+          mask: radial-gradient(75% 65% at 50% 45%, #000 30%, transparent 90%);
+  opacity: .6;
+}
+.ux-beam {
+  position: absolute; left: 50%; top: 52%;
+  width: min(96vw, 900px); height: min(96vw, 900px);
+  transform: translate(-50%, -50%); border-radius: 50%;
+  background: conic-gradient(from var(--ux-b), transparent 0 68%,
+    color-mix(in srgb,#6366F1 42%,transparent) 78%, color-mix(in srgb,#22D3EE 38%,transparent) 85%,
+    color-mix(in srgb,#F472B6 24%,transparent) 90%, transparent 95%);
+  filter: blur(42px); opacity: .45; animation: ux-beam 14s linear infinite;
+}
+html[data-theme="dark"] .ux-beam { opacity: .3; }
+#uxStarfield { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; }
+/* Wrapper đặc màu của trang chủ không được che nền động */
+html div.bg-game-bg.min-h-screen { background-color: transparent !important; }
+
+/* ---------- 3. THẺ KÍNH + NÚT + Ô NHẬP ---------- */
+html .glass-card,
+html .bg-game-card, html [class*="bg-[#131b2e]"] {
+  background: var(--ux-glass-strong) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%);
+  box-shadow: 0 0 0 1px var(--ux-line), 0 24px 48px -30px var(--ux-shadow-strong) !important;
+  border-color: var(--ux-line) !important;
+}
+html .glass-card { border-radius: 1.5rem; }
+html .border-glass, html .border-game-border, html [class*="border-slate-700"] { border-color: var(--ux-line) !important; }
+
+html .input-dark, html input.bg-game-bg, html select.bg-game-bg, html textarea.bg-game-bg {
+  background: var(--ux-surface-2) !important; color: var(--ux-ink) !important;
+  border: 1px solid var(--ux-line-2) !important;
+}
+html .input-dark:focus { border-color: var(--ux-accent) !important; box-shadow: 0 0 0 3px var(--ux-accent-soft) !important; }
+html .input-dark::placeholder { color: var(--ux-ink-3) !important; }
+
+html .btn-primary {
+  background: conic-gradient(from var(--ux-a), #6366F1, #22D3EE, #F472B6, #F59E0B, #6366F1) !important;
+  position: relative; border: 0 !important; color: #fff !important;
+  box-shadow: 0 10px 26px -14px #6366F1 !important;
+  animation: ux-rot 5s linear infinite;
+}
+/* lõi tối giúp chữ dễ đọc, giữ viền cầu vồng */
+html .btn-primary::after {
+  content: ""; position: absolute; inset: 2px; border-radius: inherit; z-index: -1;
+  background: linear-gradient(135deg, #5b3fd6, #7c3aed);
+}
+html .btn-primary { isolation: isolate; }
+html .btn-primary:hover { transform: translateY(-1px); }
+html .btn-primary:active { transform: scale(.97); }
+html :focus-visible { outline: 2px solid var(--ux-accent); outline-offset: 2px; }
+
+html .text-gradient-brand, html .bg-clip-text {
+  background-size: 200% 100%;
+}
+html ::-webkit-scrollbar-track { background: var(--ux-page); }
+html ::-webkit-scrollbar-thumb { background: var(--ux-line-2); }
+
+/* ---------- 4. NÚT ĐIỀU KHIỂN (theme + hiệu năng) ---------- */
+.ux-fab {
+  position: fixed; left: 12px; bottom: 12px; z-index: 90;
+  width: 42px; height: 42px; border-radius: 50%; border: 0; padding: 0;
+  display: grid; place-items: center; cursor: pointer;
+  background: var(--ux-glass-strong); color: var(--ux-ink);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  box-shadow: 0 0 0 1px var(--ux-line-2), 0 10px 24px -10px var(--ux-shadow-strong);
+  transition: transform .35s var(--ux-spring), box-shadow .25s;
+  -webkit-tap-highlight-color: transparent;
+}
+.ux-fab:hover { transform: scale(1.06); }
+.ux-fab:active { transform: scale(.94); }
+.ux-fab svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ux-fab .ux-dot { position: absolute; right: 6px; top: 6px; width: 9px; height: 9px; border-radius: 50%; background: #10B981; box-shadow: 0 0 0 2px var(--ux-surface); }
+html[data-perf="low"] .ux-fab .ux-dot { background: #F59E0B; }
+
+.ux-panel {
+  position: fixed; left: 12px; bottom: 62px; z-index: 91;
+  width: min(300px, calc(100vw - 24px)); padding: 14px; border-radius: 20px;
+  background: var(--ux-surface); color: var(--ux-ink);
+  box-shadow: 0 0 0 1px var(--ux-line-2), 0 24px 48px -16px var(--ux-shadow-strong);
+  font: 600 13px/1.4 'Outfit','Inter',system-ui,sans-serif;
+  transform-origin: 0 100%; transform: scale(.9) translateY(8px); opacity: 0; visibility: hidden;
+  transition: transform .35s var(--ux-spring), opacity .18s, visibility 0s .35s;
+}
+.ux-panel.is-open { transform: none; opacity: 1; visibility: visible; transition: transform .35s var(--ux-spring), opacity .18s; }
+.ux-panel h4 { margin: 0 0 8px; font-size: 12px; font-weight: 800; color: var(--ux-ink-2); }
+.ux-panel .ux-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.ux-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: 14px; background: var(--ux-surface-2); box-shadow: inset 0 0 0 1px var(--ux-line); }
+.ux-seg button {
+  border: 0; border-radius: 10px; padding: 8px 6px; font: inherit; font-size: 12px; font-weight: 700;
+  color: var(--ux-ink-2); background: transparent; cursor: pointer; transition: background-color .2s, color .2s;
+}
+.ux-seg button[aria-pressed="true"] { background: var(--ux-surface); color: var(--ux-ink); box-shadow: 0 0 0 1px var(--ux-line-2); }
+.ux-note { margin: 8px 2px 0; font-size: 11.5px; font-weight: 600; color: var(--ux-ink-3); }
+.ux-note b { color: var(--ux-ink-2); }
+.ux-toast {
+  position: fixed; left: 12px; bottom: 62px; z-index: 92; max-width: min(320px, calc(100vw - 24px));
+  padding: 10px 14px; border-radius: 14px; background: var(--ux-surface); color: var(--ux-ink);
+  box-shadow: 0 0 0 1px var(--ux-line-2), 0 18px 36px -16px var(--ux-shadow-strong);
+  font: 600 12.5px/1.4 'Outfit','Inter',system-ui,sans-serif;
+  opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity .25s, transform .35s var(--ux-spring);
+}
+.ux-toast.is-show { opacity: 1; transform: none; }
+
+/* ---------- 5. CHẾ ĐỘ SÁNG (ép lại các class Tailwind màu tối) ---------- */
+html[data-theme="light"] .bg-game-bg,
+html[data-theme="light"] [class*="bg-[#0b0f19]"] { background-color: var(--ux-surface-2) !important; }
+html[data-theme="light"] .bg-game-card, html[data-theme="light"] [class*="bg-game-card"],
+html[data-theme="light"] [class*="bg-[#131b2e]"] { background-color: var(--ux-surface) !important; }
+html[data-theme="light"] [class*="bg-slate-900"], html[data-theme="light"] [class*="bg-slate-800"] { background-color: var(--ux-surface-2) !important; }
+html[data-theme="light"] [class*="bg-slate-700"] { background-color: var(--ux-surface-3) !important; }
+html[data-theme="light"] [class*="border-slate-"], html[data-theme="light"] [class*="border-game-border"] { border-color: var(--ux-line-2) !important; }
+html[data-theme="light"] .bg-black\/90, html[data-theme="light"] .bg-black\/80 { background-color: rgba(22,21,27,.72) !important; }
+
+html[data-theme="light"] .text-white,
+html[data-theme="light"] .text-slate-100, html[data-theme="light"] .text-slate-200 { color: var(--ux-ink) !important; }
+html[data-theme="light"] .text-slate-300 { color: var(--ux-ink) !important; opacity: .86; }
+html[data-theme="light"] .text-slate-400 { color: var(--ux-ink-2) !important; }
+html[data-theme="light"] .text-slate-500, html[data-theme="light"] .text-slate-600 { color: var(--ux-ink-3) !important; }
+html[data-theme="light"] .text-purple-300, html[data-theme="light"] .text-purple-400, html[data-theme="light"] .text-game-primary { color: #6A57F2 !important; }
+html[data-theme="light"] .text-emerald-400, html[data-theme="light"] .text-green-400 { color: #0E8A64 !important; }
+html[data-theme="light"] .text-red-400, html[data-theme="light"] .text-red-500 { color: #C92A45 !important; }
+html[data-theme="light"] .text-amber-400, html[data-theme="light"] .text-yellow-400, html[data-theme="light"] .text-orange-400 { color: #B45F10 !important; }
+html[data-theme="light"] .text-blue-400, html[data-theme="light"] .text-blue-500 { color: #1F6FC0 !important; }
+html[data-theme="light"] .text-game-accent { color: #C0307A !important; }
+html[data-theme="light"] .text-game-secondary { color: #0E8A64 !important; }
+
+/* Chữ trên nền màu đậm (nút, badge, gradient) phải luôn trắng */
+html[data-theme="light"] [class*="bg-gradient-"], html[data-theme="light"] [class*="bg-gradient-"] *,
+html[data-theme="light"] .btn-primary, html[data-theme="light"] .btn-primary *,
+html[data-theme="light"] .bg-gradient-brand, html[data-theme="light"] .bg-gradient-brand *,
+html[data-theme="light"] .bg-purple-600, html[data-theme="light"] .bg-purple-600 *,
+html[data-theme="light"] .bg-purple-500, html[data-theme="light"] .bg-purple-500 *,
+html[data-theme="light"] .bg-emerald-600, html[data-theme="light"] .bg-emerald-600 *,
+html[data-theme="light"] .bg-emerald-500, html[data-theme="light"] .bg-emerald-500 *,
+html[data-theme="light"] .bg-red-600, html[data-theme="light"] .bg-red-600 *,
+html[data-theme="light"] .bg-red-500, html[data-theme="light"] .bg-red-500 *,
+html[data-theme="light"] .bg-orange-600, html[data-theme="light"] .bg-orange-600 *,
+html[data-theme="light"] .bg-blue-500, html[data-theme="light"] .bg-blue-500 *,
+html[data-theme="light"] .bg-game-primary, html[data-theme="light"] .bg-game-primary *,
+html[data-theme="light"] .bg-game-secondary, html[data-theme="light"] .bg-game-secondary * { color: #fff !important; }
+/* giữ chữ gradient logo */
+html[data-theme="light"] .bg-clip-text, html[data-theme="light"] .text-gradient-brand { color: transparent !important; }
+
+html[data-theme="light"] .table-dark, html[data-theme="light"] .table-dark th, html[data-theme="light"] .table-dark td { color: var(--ux-ink) !important; border-color: var(--ux-line) !important; }
+html[data-theme="light"] .table-dark th { background: var(--ux-surface-2) !important; }
+html[data-theme="light"] .modal-overlay { background: rgba(22,21,27,.55) !important; }
+
+/* ---------- 6. CHẾ ĐỘ TIẾT KIỆM (máy yếu) ---------- */
+/* a) bỏ làm mờ nền / blur - tốn GPU nhất */
+html[data-perf="low"] *, html[data-perf="low"] *::before, html[data-perf="low"] *::after {
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  text-shadow: none !important;
+}
+html[data-perf="low"] [class*="blur-["], html[data-perf="low"] .particle,
+html[data-perf="low"] .ux-bg, html[data-perf="low"] #uxStarfield,
+html[data-perf="low"] body > .fixed.inset-0.pointer-events-none.overflow-hidden { display: none !important; }
+/* b) thẻ kính -> nền đặc */
+html[data-perf="low"] .glass-card, html[data-perf="low"] .bg-game-card,
+html[data-perf="low"] [class*="bg-game-card"], html[data-perf="low"] [class*="bg-[#131b2e]"] { background: var(--ux-surface) !important; }
+/* c) bỏ bóng đổ/glow nặng */
+html[data-perf="low"] [class*="shadow-"], html[data-perf="low"] [class*="glow-"] { box-shadow: none !important; }
+html[data-perf="low"] .glass-card, html[data-perf="low"] .bg-game-card { box-shadow: 0 0 0 1px var(--ux-line) !important; }
+/* d) tắt mọi animation trang trí, chỉ giữ vòng xoay "đang tải" */
+html[data-perf="low"] *, html[data-perf="low"] *::before, html[data-perf="low"] *::after { animation: none !important; }
+html[data-perf="low"] .animate-spin, html[data-perf="low"] .fa-spin, html[data-perf="low"] [class*="spinner"], html[data-perf="low"] [class*="loader"] {
+  animation: ux-spin-lite .9s linear infinite !important;
+}
+@keyframes ux-spin-lite { to { transform: rotate(360deg); } }
+/* e) nút chính: màu đặc thay vì viền cầu vồng xoay */
+html[data-perf="low"] .btn-primary { background: linear-gradient(135deg, #7c3aed, #5b3fd6) !important; box-shadow: none !important; }
+html[data-perf="low"] .btn-primary::after { display: none; }
+/* f) chuyển động ngắn lại */
+html[data-perf="low"] *, html[data-perf="low"] *::before, html[data-perf="low"] *::after { transition-duration: .1s !important; transition-delay: 0s !important; scroll-behavior: auto !important; }
+/* g) danh sách dài: chỉ vẽ khi tới gần màn hình */
+html[data-perf="low"] .product-card, html[data-perf="low"] .order-card, html[data-perf="low"] tbody tr { content-visibility: auto; contain-intrinsic-size: auto 120px; }
+html[data-perf="low"] .ux-fab, html[data-perf="low"] .ux-panel, html[data-perf="low"] .ux-toast { box-shadow: 0 0 0 1px var(--ux-line-2) !important; transition-duration: .01s !important; }
+html[data-perf="low"] .ux-panel { background: var(--ux-surface); }
+
+/* ---------- 7. Người dùng chọn giảm chuyển động ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .ux-beam, html .btn-primary { animation: none !important; }
+}
