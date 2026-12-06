@@ -1,5 +1,0 @@
-{
-  "rewrites": [
-    { "source": "/:store([a-z0-9-]+)", "destination": "/store.html?store=:store" }
-  ]
-}
