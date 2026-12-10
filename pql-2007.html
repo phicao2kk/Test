@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>S-STORES Admin tổng</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
+<style>
+:root{--bg:#0b0f19;--card:#131b2e;--card2:#1a2440;--line:#26324f;--ink:#e8ecf6;--mut:#8b97b5;--pri:#8b5cf6;--ok:#10b981;--warn:#f59e0b;--bad:#ef4444}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Outfit',system-ui,sans-serif;min-height:100vh}
+button{font-family:inherit;cursor:pointer}
+input,textarea,select{font-family:inherit;background:#0e1424;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:9px 12px;font-size:14px;width:100%}
+input:focus,textarea:focus{outline:none;border-color:var(--pri)}
+.hidden{display:none!important}
+.logo{font-weight:900;letter-spacing:.06em;background:linear-gradient(90deg,#FF3B5C,#FF9500,#FFD60A,#34C759,#32ADE6,#6366F1,#AF52DE,#FF3B5C);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:flow 4s linear infinite}
+@keyframes flow{to{background-position:200% 0}}
+.btn{border:0;border-radius:10px;padding:8px 14px;font-weight:600;font-size:13px;color:#fff;background:var(--pri)}
+.btn.sec{background:var(--card2);border:1px solid var(--line);color:var(--ink)}
+.btn.bad{background:#7f1d1d;color:#fecaca}
+.btn.del{background:#dc2626;color:#fff}
+.btn.ok{background:#065f46;color:#a7f3d0}
+.btn:disabled{opacity:.5}
+.badge{display:inline-block;border-radius:99px;padding:2px 9px;font-size:11px;font-weight:700}
+.b-ok{background:#064e3b;color:#6ee7b7}.b-bad{background:#7f1d1d;color:#fecaca}.b-warn{background:#78350f;color:#fde68a}.b-mut{background:#1f2a48;color:var(--mut)}
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px;width:100%;max-width:380px}
+.box h1{margin:0 0 4px;font-size:28px;text-align:center}
+.box p{color:var(--mut);text-align:center;margin:0 0 18px;font-size:13px}
+.box label{display:block;font-size:12px;color:var(--mut);margin:12px 0 4px}
+#loginErr{color:#fca5a5;font-size:13px;margin-top:10px;text-align:center;min-height:18px}
+header{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0;z-index:20;flex-wrap:wrap}
+header .sp{flex:1}
+main{padding:16px 18px 100px;max-width:1300px;margin:0 auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.stat b{display:block;font-size:26px}.stat span{color:var(--mut);font-size:12px}
+.stat.danger b{color:#f87171}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tab{background:var(--card);border:1px solid var(--line);color:var(--mut);border-radius:10px;padding:8px 14px;font-weight:600;font-size:13px}
+.tab.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.toolbar{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.toolbar input{max-width:320px}
+.tblw{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:var(--mut);font-size:11px;text-transform:uppercase;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid #1b2542;vertical-align:middle}
+tr.flag td{background:rgba(239,68,68,.08)}
+tr.hid td{opacity:.55}
+td img{width:42px;height:42px;object-fit:cover;border-radius:8px;background:#0e1424}
+.row-actions{display:flex;gap:6px;flex-wrap:wrap}
+.kw{display:inline-flex;align-items:center;gap:6px;background:#1f2a48;border-radius:99px;padding:4px 10px;margin:3px;font-size:12px}
+.kw button{background:none;border:0;color:#f87171;font-size:14px;padding:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.muted{color:var(--mut);font-size:12px}
+.empty{padding:30px;text-align:center;color:var(--mut)}
+.danger-zone{border:1px solid #7f1d1d;background:rgba(127,29,29,.15);border-radius:14px;padding:14px;margin-top:16px}
+#chatFab{position:fixed;right:18px;bottom:18px;width:58px;height:58px;border-radius:50%;border:0;color:#fff;font-size:22px;background:linear-gradient(135deg,#8b5cf6,#ec4899);box-shadow:0 6px 24px rgba(139,92,246,.5);z-index:60}
+#chatFab .cnt{position:absolute;top:-4px;right:-4px;background:var(--bad);color:#fff;font-size:11px;font-weight:800;border-radius:99px;min-width:20px;height:20px;display:flex;align-items:center;justify-content:center;padding:0 5px}
+#chatPanel{position:fixed;right:18px;bottom:88px;width:min(760px,calc(100vw - 24px));height:min(560px,calc(100vh - 110px));background:var(--card);border:1px solid var(--line);border-radius:16px;display:flex;overflow:hidden;z-index:61;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+#chatList{width:240px;border-right:1px solid var(--line);display:flex;flex-direction:column;flex:none}
+#chatList .top{padding:10px;border-bottom:1px solid var(--line)}
+#chatRooms{overflow:auto;flex:1}
+.room{padding:10px 12px;border-bottom:1px solid #1b2542;cursor:pointer;display:flex;gap:8px;align-items:center}
+.room:hover,.room.on{background:var(--card2)}
+.room .nm{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.room .lm{font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.room .bd{background:var(--bad);color:#fff;border-radius:99px;font-size:10px;font-weight:800;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;flex:none}
+.room .nw{background:var(--ok);color:#fff;border-radius:6px;font-size:9px;font-weight:800;padding:1px 5px;flex:none}
+#chatMain{flex:1;display:flex;flex-direction:column;min-width:0}
+#chatHead{padding:10px 14px;border-bottom:1px solid var(--line);font-weight:700;display:flex;align-items:center;gap:8px}
+#chatMsgs{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:6px}
+.msg{max-width:78%;padding:8px 12px;border-radius:14px;font-size:14px;word-break:break-word;white-space:pre-wrap}
+.msg.me{align-self:flex-end;background:var(--pri)}
+.msg.them{align-self:flex-start;background:var(--card2)}
+.msg small{display:block;font-size:10px;opacity:.6;margin-top:3px}
+#chatForm{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+.msg-row{display:flex;align-items:center;gap:4px}
+.msg-row.own{flex-direction:row-reverse}
+.msg.rc{background:transparent!important;border:1px dashed var(--line);color:var(--mut);font-style:italic}
+.msg-recalled{background:transparent!important;border:1px dashed var(--line);color:var(--mut);font-style:italic}
+.msg-menu-wrap{position:relative;opacity:0;transition:.15s}
+.msg:hover .msg-menu-wrap{opacity:1}
+.msg-dots{background:none;border:0;color:var(--mut);padding:4px 6px;font-size:13px}
+.msg-menu{position:absolute;bottom:100%;right:0;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:4px;z-index:5;min-width:110px}
+.msg-menu button{background:none;border:0;color:var(--ink);width:100%;text-align:left;padding:7px 10px;font-size:13px;border-radius:8px}
+.msg-menu button:hover{background:#26324f}
+.msg .bub{padding:0}
+.quick{display:flex;gap:6px;padding:8px 10px 0;flex-wrap:wrap}
+.quick button{background:var(--card2);border:1px solid var(--line);color:var(--ink);border-radius:99px;font-size:12px;padding:4px 10px}
+@media(hover:none){.msg-menu-wrap{opacity:1}}
+#chatBack{display:none}
+@media(max-width:640px){
+ #chatPanel{right:8px;bottom:80px;width:calc(100vw - 16px)}
+ #chatList{width:100%}
+ #chatPanel.inroom #chatList{display:none}
+ #chatPanel:not(.inroom) #chatMain{display:none}
+ #chatBack{display:inline-block}
+}
+#toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:100;display:flex;flex-direction:column;gap:6px;align-items:center}
+#toast div{background:var(--card2);border:1px solid var(--line);padding:9px 16px;border-radius:12px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:80;display:flex;align-items:center;justify-content:center;padding:14px}
+.modal .box{max-width:460px}
+.chart{display:flex;align-items:flex-end;gap:3px;height:130px;margin-top:12px;border-bottom:1px solid var(--line)}
+.chart .bar{flex:1;background:linear-gradient(180deg,#a78bfa,#8b5cf6);border-radius:3px 3px 0 0;min-height:2px}
+.chart .bar:hover{background:#ec4899}
+.chartlab{display:flex;justify-content:space-between;color:var(--mut);font-size:11px;margin-top:4px}
+h3{margin:18px 0 8px}
+/* ===== BẢNG: cột rộng cố định, vạch ngăn mờ, chữ căn trái, ảnh/số/trạng thái/thao tác căn giữa ===== */
+table.lt{table-layout:fixed;border-collapse:collapse}
+table.lt th,table.lt td{padding:12px 14px;text-align:center;vertical-align:middle;overflow-wrap:anywhere}
+table.lt th{white-space:nowrap;overflow-wrap:normal}
+table.lt th.ta-l,table.lt td.ta-l{text-align:left}
+table.lt th+th,table.lt td+td{border-left:1px solid rgba(148,163,184,.18)}
+table.lt td{max-width:none!important}
+table.lt td img{display:block;margin:0 auto}
+table.lt .row-actions{justify-content:center}
+.chip{display:inline-block;background:#1f2a48;border-radius:99px;padding:2px 9px;margin:2px;font-size:11px}
+.attr{margin-bottom:6px}
+.stk{display:block;margin:3px 0}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <form class="box" id="loginForm">
+    <h1><span class="logo">S-STORES</span></h1>
+    <p>Đăng nhập Admin tổng</p>
+    <label>Email admin</label>
+    <input type="email" id="lgEmail" autocomplete="username" required>
+    <label>Mật khẩu</label>
+    <input type="password" id="lgPass" autocomplete="current-password" required>
+    <button class="btn" style="width:100%;margin-top:16px;padding:11px" id="lgBtn">Đăng nhập</button>
+    <div id="loginErr"></div>
+  </form>
+</div>
+
+<div id="app" class="hidden">
+  <header>
+    <span class="logo" style="font-size:22px">S-STORES</span>
+    <span class="badge b-bad">ADMIN TỔNG</span>
+    <span class="sp"></span>
+    <span class="muted" id="whoami"></span>
+    <button class="btn sec" onclick="doLogout()"><i class="fas fa-sign-out-alt"></i> Thoát</button>
+  </header>
+  <main>
+    <div class="stats" id="stats"></div>
+    <div class="tabs">
+      <button class="tab on" data-t="overview">📊 Tổng quan</button>
+      <button class="tab" data-t="orders">🧾 Tất cả đơn hàng</button>
+      <button class="tab" data-t="imports">📥 Nhập hàng</button>
+      <button class="tab" data-t="shops">🏪 Các shop</button>
+      <button class="tab" data-t="products">📦 Tất cả sản phẩm</button>
+      <button class="tab" data-t="flags">🚨 Cảnh báo hàng cấm <span id="flagCnt" class="badge b-bad hidden"></span></button>
+      <button class="tab" data-t="kw">⚙️ Từ khóa cấm</button>
+    </div>
+    <div id="view"></div>
+  </main>
+
+  <button id="chatFab" title="Nhắn tin với shop"><i class="fas fa-comment-dots"></i><span class="cnt hidden" id="chatCnt">0</span></button>
+  <div id="chatPanel" class="hidden">
+    <div id="chatList">
+      <div class="top"><input id="chatSearch" placeholder="🔍 Tìm shop..."></div>
+      <div id="chatRooms"></div>
+    </div>
+    <div id="chatMain">
+      <div id="chatHead"><button class="btn sec" id="chatBack">←</button><span id="chatTitle">Chọn một shop</span></div>
+      <div id="chatMsgs"><div class="empty">Chọn shop ở danh sách bên trái để nhắn tin</div></div>
+      <div id="chatQuick" class="quick hidden"></div>
+      <form id="chatForm" class="hidden"><input id="chatInput" placeholder="Nhập tin nhắn..." autocomplete="off"><button class="btn">Gửi</button></form>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+<div id="modalRoot"></div>
+
+<script>
+const ADMIN_EMAIL = "phicao2kk@gmail.com";
+const firebaseConfig = {
+  apiKey: "AIzaSyDbzHvxBT1mGGIrda2b_JxinZrFTxHM3Hc",
+  authDomain: "fir-s-stores-2007.firebaseapp.com",
+  databaseURL: "https://fir-s-stores-2007-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "fir-s-stores-2007",
+  storageBucket: "fir-s-stores-2007.firebasestorage.app",
+  messagingSenderId: "325985274783",
+  appId: "1:325985274783:web:9601cc0ef9b3ee503ecbaa"
+};
+if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+const auth = firebase.auth();
+const storage = firebase.storage();
+
+const DEFAULT_KW = [
+ "ma tuy","heroin","cocain","cocaine","can sa","marijuana","thuoc lac","ke ma tuy","co my",
+ "sung dan","sung dien","sung hoi","sung ngan","vu khi","dao bam","kiem chien","luu dan","thuoc no","phao no","phao hoa no","phao dien",
+ "thuoc la dien tu","thuoc la dien","vape","pod system","shisha","thuoc lao","thuoc la lau","thuoc la nhap lau",
+ "thuoc kich duc","thuoc ngu","thuoc phiet","thuoc tang cuong sinh ly","thuoc gia","thuoc ke don","thuoc tay khong ro nguon goc","thuoc tranh thai khan cap",
+ "ruou lau","ruou khong ro nguon goc","ruou ngam ran","ruou nhap lau",
+ "hang gia","hang nhai","fake 1:1","replica","super fake","hang cap 1","hang rep",
+ "bang gia","bang lai gia","chung minh thu gia","cccd gia","con dau gia","giay to gia","lam bang",
+ "tai khoan ngan hang","mua ban tai khoan","the sim rac","sim rac","data khach hang","ban data","hack","crack","bypass","tool hack","cheat",
+ "san pham dong vat quy hiem","nga voi","sung te giac","vay te te","ca map","mat gau","mat ca sau","dong vat hoang da",
+ "thuoc tru sau cam","hoa chat cam","chat phong xa","chat doc","thuoc no tu che","phat xit hoi cay","sung dien giat","dui cui dien","chat gay me",
+ "phim sex","anh nong","mai dam","gai goi","dich vu tinh duc","do choi tinh duc","xxx",
+ "co bac","casino","ca do bong da","danh de","lo de","xo so lau","nhan to coc","cho vay nang lai","tin dung den","doi no thue"
+];
+const PAGE = {tab:'overview', shop:null, range:'all', page:1, status:'', shopF:'', sort:'rev', q:''};
+let USERS={}, STORES={}, MOD={}, CHATS={}, KEYWORDS=[];
+const SEEN_KEY='admin_chat_seen';
+let seen = {}; try{seen=JSON.parse(localStorage.getItem(SEEN_KEY)||'{}')}catch(e){}
+let firstUsersLoad=true, currentRoom=null, roomRef=null;
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t){const d=document.createElement('div');d.textContent=t;$('toast').appendChild(d);setTimeout(()=>d.remove(),4000)}
+function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d')}
+const money=n=>(Number(n)||0).toLocaleString('vi-VN')+'đ';
+function arr(x){return !x?[]:Array.isArray(x)?x.filter(Boolean):Object.values(x).filter(Boolean)}
+
+$('lgEmail').value = ADMIN_EMAIL;
+$('loginForm').addEventListener('submit', async e=>{
+  e.preventDefault(); $('loginErr').textContent=''; $('lgBtn').disabled=true;
+  try{ await auth.signInWithEmailAndPassword($('lgEmail').value.trim(), $('lgPass').value); }
+  catch(err){
+    const m={'auth/user-not-found':'Tài khoản admin chưa được tạo trong Firebase Authentication.','auth/wrong-password':'Sai mật khẩu.','auth/invalid-credential':'Sai email hoặc mật khẩu (hoặc chưa tạo tài khoản admin trong Firebase Authentication).','auth/operation-not-allowed':'Chưa bật đăng nhập Email/Password trong Firebase Authentication.','auth/too-many-requests':'Thử quá nhiều lần, vui lòng đợi một lát.'};
+    $('loginErr').textContent = m[err.code] || ('Lỗi: '+err.message);
+  }
+  $('lgBtn').disabled=false;
+});
+auth.onAuthStateChanged(u=>{
+  if(u && u.email && u.email.toLowerCase()===ADMIN_EMAIL.toLowerCase()){
+    $('login').classList.add('hidden'); $('app').classList.remove('hidden');
+    $('whoami').textContent=u.email; startApp();
+  }else{
+    if(u){ auth.signOut(); $('loginErr').textContent='Tài khoản này không phải admin tổng.'; }
+    $('app').classList.add('hidden'); $('login').classList.remove('hidden');
+  }
+});
+function doLogout(){ auth.signOut().then(()=>location.reload()) }
+
+let started=false;
+function startApp(){
+  if(started) return; started=true;
+  db.ref('users').on('value',s=>{
+    const v=s.val()||{};
+    if(!firstUsersLoad){ Object.keys(v).forEach(k=>{ if(!USERS[k]) toast('🆕 Shop mới đăng ký: '+(v[k].storeName||v[k].storeId)); }); }
+    firstUsersLoad=false; USERS=v; renderAll();
+  });
+  db.ref('stores').on('value',s=>{STORES=s.val()||{};renderAll()});
+  db.ref('moderation').on('value',s=>{MOD=s.val()||{};renderAll()});
+  db.ref('adminConfig/bannedKeywords').on('value',s=>{ const v=s.val(); KEYWORDS = v ? arr(v) : DEFAULT_KW.slice(); renderAll(); });
+  db.ref('chats').on('value',s=>{CHATS=s.val()||{};renderChatList();updateFab()});
+}
+
+function shops(){
+  const map={};
+  Object.values(USERS).forEach(u=>{ if(u&&u.storeId) map[u.storeId]={storeId:u.storeId,name:u.storeName||u.storeId,owner:u.username||'',createdAt:u.createdAt||''} });
+  Object.keys(STORES).forEach(id=>{ if(!map[id]) map[id]={storeId:id,name:(STORES[id].storeInfo||{}).storeName||id,owner:'',createdAt:''} });
+  return Object.values(map).map(s=>{
+    const d=STORES[s.storeId]||{};
+    s.products=arr(d.products); s.combos=arr(d.combos); s.orders=arr(d.orders); s.imports=arr(d.importHistory);
+    s.info=d.storeInfo||{}; s.mod=MOD[s.storeId]||{};
+    s.flags=scanShop(s);
+    return s;
+  }).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
+}
+
+/* ===== QUÉT HÀNG CẤM: khớp theo từ nguyên vẹn (tránh "hàng gia dụng" bị báo nhầm) ===== */
+function tokens(s){return ' '+norm(s).replace(/[^a-z0-9]+/g,' ').trim()+' '}
+function matchKw(text){
+  const t=tokens(text);
+  return KEYWORDS.filter(k=>{const n=tokens(k).trim(); return n && t.includes(' '+n+' ')});
+}
+function itemText(it){return [it.name,it.description,it.desc,it.category,(it.attributes||[]).map?.(a=>a&&(a.name||a)).join(' ')].filter(Boolean).join(' ')}
+function scanShop(s){
+  const out=[];
+  s.products.forEach(p=>{const m=matchKw(itemText(p)); if(m.length) out.push({kind:'p',key:'p_'+p.id,item:p,hits:m})});
+  s.combos.forEach(c=>{const m=matchKw(itemText(c)); if(m.length) out.push({kind:'c',key:'c_'+c.id,item:c,hits:m})});
+  const infoHits=matchKw([s.name,s.info.description,s.info.storeName].join(' '));
+  if(infoHits.length) out.push({kind:'s',key:'shop',item:{name:'Thông tin shop: '+s.name},hits:infoHits});
+  return out;
+}
+const isHidden=(s,key)=>!!(s.mod.hidden&&s.mod.hidden[key]);
+
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{PAGE.tab=b.dataset.t;PAGE.shop=null;PAGE.q='';PAGE.page=1;PAGE.status='';PAGE.shopF='';document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));renderAll()});
+function renderAll(){ if(!started) return; renderStats(); renderView(); renderChatList(); }
+
+function renderStats(){
+  const S=shops();
+  const prods=S.reduce((a,s)=>a+s.products.length+s.combos.length,0);
+  const flags=S.reduce((a,s)=>a+s.flags.filter(f=>f.key==='shop'||!isHidden(s,f.key)).length,0);
+  const susp=S.filter(s=>s.mod.suspended).length;
+  const orders=S.reduce((a,s)=>a+s.orders.length,0);
+  const revAll=S.reduce((a,s)=>a+s.orders.filter(o=>o.status!=='Đã hủy').reduce((x,o)=>x+orderGoods(o),0),0);
+  $('stats').innerHTML=
+   `<div class="stat"><b>${S.length}</b><span>Shop đã đăng ký</span></div>
+    <div class="stat"><b>${prods}</b><span>Sản phẩm + combo</span></div>
+    <div class="stat"><b>${orders}</b><span>Tổng đơn hàng</span></div>
+    <div class="stat"><b style="font-size:20px">${money(revAll)}</b><span>Doanh thu hàng (không tính hủy)</span></div>
+    <div class="stat ${flags?'danger':''}"><b>${flags}</b><span>Mục nghi vấn chưa xử lý</span></div>
+    <div class="stat"><b>${susp}</b><span>Shop đang bị khóa</span></div>`;
+  const fc=$('flagCnt'); fc.textContent=flags; fc.classList.toggle('hidden',!flags);
+}
+
+function renderView(){
+  if(PAGE.shop) return renderShopDetail(PAGE.shop);
+  ({overview:viewOverview,orders:viewOrders,imports:viewImports,shops:viewShops,products:viewProducts,flags:viewFlags,kw:viewKw})[PAGE.tab]();
+}
+
+function viewShops(){
+  const q=norm(PAGE.q||'');
+  const S=shops().filter(s=>!q||norm(s.name+' '+s.storeId+' '+s.owner).includes(q));
+  $('view').innerHTML=`<div class="toolbar"><input id="fq" placeholder="🔍 Tìm shop..." value="${esc(PAGE.q||'')}"></div>
+  <div class="tblw"><table><thead><tr><th>Shop</th><th>Tài khoản</th><th>Đăng ký</th><th>SP</th><th>Combo</th><th>Đơn</th><th>Trạng thái</th><th></th></tr></thead><tbody>
+  ${S.map(s=>{const open=s.flags.filter(f=>f.key==='shop'||!isHidden(s,f.key)).length;return `<tr class="${open?'flag':''}">
+    <td><b>${esc(s.name)}</b><div class="muted">/${esc(s.storeId)}</div></td>
+    <td>${esc(s.owner)}</td><td class="muted">${esc(s.createdAt)}</td>
+    <td>${s.products.length}</td><td>${s.combos.length}</td><td>${s.orders.length}</td>
+    <td>${s.mod.suspended?'<span class="badge b-bad">Bị khóa</span>':'<span class="badge b-ok">Hoạt động</span>'} ${open?`<span class="badge b-warn">🚨 ${open}</span>`:''}</td>
+    <td><div class="row-actions"><button class="btn" onclick="openShop('${esc(s.storeId)}')">Xem</button><button class="btn sec" onclick="openChat('${esc(s.storeId)}')"><i class="fas fa-comment"></i></button><button class="btn del" title="Xóa vĩnh viễn" onclick="askDeleteShop('${esc(s.storeId)}')"><i class="fas fa-trash"></i></button></div></td></tr>`}).join('')||'<tr><td colspan="8" class="empty">Chưa có shop nào</td></tr>'}
+  </tbody></table></div>`;
+  $('fq').oninput=e=>{PAGE.q=e.target.value;const p=e.target.selectionStart;viewShops();$('fq').focus();$('fq').setSelectionRange(p,p)};
+}
+
+function viewProducts(){
+  const q=norm(PAGE.q||''); const P=[],C=[];
+  shops().forEach(s=>{
+    s.products.forEach(p=>P.push({s,key:'p_'+p.id,it:p}));
+    s.combos.forEach(c=>C.push({s,key:'c_'+c.id,it:c}));
+  });
+  const f=r=>!q||norm(r.it.name+' '+r.s.name).includes(q);
+  const PF=P.filter(f), CF=C.filter(f);
+  $('view').innerHTML=`<div class="toolbar"><input id="fq" placeholder="🔍 Tìm sản phẩm / shop..." value="${esc(PAGE.q||'')}"></div>
+  <h3>Sản phẩm (${PF.length})</h3>${prodTable(PF.slice(0,500),true)}
+  <h3>Combo (${CF.length})</h3>${comboTable(CF.slice(0,500),true)}
+  ${(PF.length>500||CF.length>500)?'<p class="muted">Hiển thị 500 mục đầu mỗi bảng, dùng ô tìm kiếm để lọc.</p>':''}`;
+  $('fq').oninput=e=>{PAGE.q=e.target.value;const p=e.target.selectionStart;viewProducts();$('fq').focus();$('fq').setSelectionRange(p,p)};
+}
+
+/* Hàng đã giao xong (đơn "Hoàn thành") của từng sản phẩm, gồm cả hàng nằm trong combo: giống trang shop */
+function deliveredMap(s){
+  if(s._dm) return s._dm; const m={};
+  s.orders.forEach(o=>{ if(o.status!=='Hoàn thành') return;
+    arr(o.items).forEach(it=>{ const q=Number(it.qty)||0;
+      if(it.type==='combo'){ const cb=s.combos.find(x=>x.id==it.id); arr(cb?cb.items:it.items).forEach(ci=>{ m[ci.productId]=(m[ci.productId]||0)+(Number(ci.qty)||0)*q }); }
+      else m[it.id]=(m[it.id]||0)+q;
+    });
+  });
+  return s._dm=m;
+}
+function imgCell(it){return it.image?`<img src="${esc(it.image)}" loading="lazy" onclick="window.open(this.src)" style="cursor:zoom-in">`:'<div style="width:42px;height:42px;background:#0e1424;border-radius:8px;margin:0 auto"></div>'}
+function statusCell(hid){return hid?'<span class="badge b-bad">Đã ẩn</span>':'<span class="badge b-ok">Hiển thị</span>'}
+function actCell(s,key,hid){return `<div class="row-actions">${hid
+  ?`<button class="btn ok" onclick="setHidden('${esc(s.storeId)}','${key}',false)">Bỏ ẩn</button>`
+  :`<button class="btn bad" onclick="askHide('${esc(s.storeId)}','${key}')">Ẩn / gỡ</button>`}</div>`}
+function nameCell(it,hits,badge){return `<b>${esc(it.name)}</b> ${badge||''}${hits.length?`<div><span class="badge b-bad">🚨 ${esc(hits.join(', '))}</span></div>`:''}`}
+
+function prodTable(rows,showShop){
+  const n=showShop?15:14;
+  return `<div class="tblw"><table><thead><tr><th>Ảnh</th><th>Tên SP</th>${showShop?'<th>Shop</th>':''}<th>Loại</th><th>Giá nhập</th><th>Giá bán</th><th>Lời</th><th>SL còn trong kho</th><th>Đã nhập kho</th><th>Đã bán</th><th>Cần nhập</th><th>Thuộc tính</th><th>Vận chuyển</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>
+  ${rows.map(r=>prodRow(r.s,r.key,r.it,showShop)).join('')||`<tr><td colspan="${n}" class="empty">Chưa có sản phẩm</td></tr>`}</tbody></table></div>`;
+}
+function prodRow(s,key,p,showShop){
+  const hits=matchKw(itemText(p)), hid=isHidden(s,key);
+  const imp=Number(p.importPrice)||0, sale=Number(p.salePrice||p.price)||0, profit=sale-imp;
+  const stock=Number(p.stock)||0, sold=Number(p.soldCount)||0;
+  const real=Math.max(0,stock-(deliveredMap(s)[p.id]||0)), need=Math.max(0,sold-stock);
+  const types=[
+    p.isComboOnly?'<span class="badge b-mut">Chỉ combo</span>':(p.showRetail!==false?'<span class="badge b-ok">Bán lẻ</span>':''),
+    (!p.isComboOnly&&p.showCombo!==false)?'<span class="badge b-warn">Dùng combo</span>':'',
+    p.preorder?'<span class="badge b-mut">Bán trước</span>':''
+  ].filter(Boolean).map(x=>`<span class="stk">${x}</span>`).join('')||'<span class="muted">—</span>';
+  const attrs=arr(p.attributes).map(a=>`<div class="attr"><span class="muted">${esc(a.name||'')}:</span> ${arr(a.options).map(o=>`<span class="chip">${esc(o)}</span>`).join('')}</div>`).join('')||'<span class="muted">Không có</span>';
+  const w=parseFloat(p.weight)>0?parseFloat(p.weight):0.5;
+  const ship=({free:'<span class="badge b-ok">Miễn phí</span>',food:'<span class="badge b-warn">Đồ ăn · theo km</span>',goods:`<span class="badge b-mut">Hàng hóa · ${w} kg</span>`})[p.shipType]||'<span class="muted">Theo mặc định shop</span>';
+  const stCls=real<=0?'b-bad':(real<=5?'b-warn':'b-ok');
+  return `<tr class="${hits.length&&!hid?'flag':''} ${hid?'hid':''}">
+   <td>${imgCell(p)}</td>
+   <td>${nameCell(p,hits,stock<=0?(p.preorder?'<span class="badge b-mut">BÁN TRƯỚC</span>':'<span class="badge b-bad">HẾT</span>'):'')}</td>
+   ${showShop?`<td>${esc(s.name)}</td>`:''}
+   <td>${types}</td>
+   <td>${money(imp)}</td><td><b>${money(sale)}</b></td>
+   <td style="color:${profit>=0?'#6ee7b7':'#f87171'}">${money(profit)}</td>
+   <td><span class="badge ${stCls}">${real}</span></td>
+   <td>${(Number(p.totalImported)||stock).toLocaleString('vi-VN')}</td>
+   <td>${sold.toLocaleString('vi-VN')}</td>
+   <td>${need>0?`<span class="badge b-bad">${need.toLocaleString('vi-VN')}</span>`:'<span class="badge b-ok">Đủ</span>'}</td>
+   <td>${attrs}</td><td>${ship}</td>
+   <td>${statusCell(hid)}</td><td>${actCell(s,key,hid)}</td></tr>`;
+}
+
+function comboTable(rows,showShop){
+  const n=showShop?9:8;
+  return `<div class="tblw"><table><thead><tr><th>Ảnh</th><th>Tên combo</th>${showShop?'<th>Shop</th>':''}<th>Giá bán</th><th>Thành phần</th><th>Lợi nhuận</th><th>Đã bán</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>
+  ${rows.map(r=>comboRow(r.s,r.key,r.it,showShop)).join('')||`<tr><td colspan="${n}" class="empty">Chưa có combo</td></tr>`}</tbody></table></div>`;
+}
+function comboRow(s,key,c,showShop){
+  const hits=matchKw(itemText(c)), hid=isHidden(s,key);
+  const parts=c.itemsDisplay?arr(c.itemsDisplay).map(String):arr(c.items).map(it=>it.isComboOnly?`${it.name} (chỉ combo)`:`${(s.products.find(pr=>pr.id==it.productId)||{}).name||'?'} x${it.qty}`);
+  return `<tr class="${hits.length&&!hid?'flag':''} ${hid?'hid':''}">
+   <td>${imgCell(c)}</td>
+   <td>${nameCell(c,hits,'<span class="badge b-mut">Combo</span>')}</td>
+   ${showShop?`<td>${esc(s.name)}</td>`:''}
+   <td><b>${money(c.salePrice||c.price)}</b></td>
+   <td>${parts.map(x=>`<span class="stk">${esc(x)}</span>`).join('')||'<span class="muted">—</span>'}</td>
+   <td style="color:#6ee7b7">+${money(c.profit)}</td>
+   <td>${(Number(c.soldCount)||0).toLocaleString('vi-VN')}</td>
+   <td>${statusCell(hid)}</td><td>${actCell(s,key,hid)}</td></tr>`;
+}
+function flagTables(s){
+  const pf=s.flags.filter(f=>f.kind==='p'), cf=s.flags.filter(f=>f.kind==='c');
+  return (pf.length?`<div style="margin-top:10px">${prodTable(pf.map(f=>({s,key:f.key,it:f.item})),false)}</div>`:'')
+        +(cf.length?`<div style="margin-top:10px">${comboTable(cf.map(f=>({s,key:f.key,it:f.item})),false)}</div>`:'');
+}
+
+function viewFlags(){
+  const S=shops().filter(s=>s.flags.length);
+  $('view').innerHTML = S.length ? S.map(s=>`<div class="card">
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="font-size:16px">${esc(s.name)}</b> <span class="muted">/${esc(s.storeId)}</span>
+     ${s.mod.suspended?'<span class="badge b-bad">Bị khóa</span>':''}
+     <span style="flex:1"></span>
+     <button class="btn sec" onclick="openChat('${esc(s.storeId)}')"><i class="fas fa-comment"></i> Nhắn shop</button>
+     ${s.mod.suspended?`<button class="btn ok" onclick="setSuspend('${esc(s.storeId)}',false)">Mở khóa</button>`:`<button class="btn bad" onclick="askSuspend('${esc(s.storeId)}')">Khóa shop</button>`}
+     <button class="btn del" onclick="askDeleteShop('${esc(s.storeId)}')"><i class="fas fa-trash"></i> Xóa vĩnh viễn</button></div>
+    ${s.flags.filter(f=>f.kind==='s').map(f=>`<div class="flag" style="margin-top:10px;padding:10px 14px;border-radius:10px;background:rgba(239,68,68,.08)"><b>${esc(f.item.name)}</b> <span class="badge b-bad">🚨 ${esc(f.hits.join(', '))}</span></div>`).join('')}
+    ${flagTables(s)}
+  </div>`).join('')
+  : '<div class="card empty">✅ Không phát hiện sản phẩm nghi vấn theo danh sách từ khóa hiện tại.<br><span class="muted">Hệ thống chỉ quét chữ (tên/mô tả). Ảnh cần xem thủ công ở tab "Tất cả sản phẩm".</span></div>';
+}
+
+function viewKw(){
+  $('view').innerHTML=`<div class="card"><b>Danh sách từ khóa cấm</b>
+   <p class="muted">So khớp theo từ nguyên vẹn, không phân biệt hoa/thường và dấu tiếng Việt. Thêm/xóa áp dụng ngay cho toàn bộ shop.</p>
+   <div class="toolbar"><input id="kwNew" placeholder="Thêm từ khóa mới..." style="max-width:360px"><button class="btn" onclick="addKw()">Thêm</button><button class="btn sec" onclick="resetKw()">Khôi phục mặc định</button></div>
+   <div>${KEYWORDS.map((k,i)=>`<span class="kw">${esc(k)}<button onclick="delKw(${i})">×</button></span>`).join('')}</div></div>`;
+  $('kwNew').onkeydown=e=>{if(e.key==='Enter')addKw()};
+}
+function saveKw(list){return db.ref('adminConfig/bannedKeywords').set(list)}
+function addKw(){const v=$('kwNew').value.trim(); if(!v)return; if(KEYWORDS.some(k=>norm(k)===norm(v)))return toast('Từ khóa đã có'); saveKw([...KEYWORDS,v])}
+function delKw(i){const l=KEYWORDS.slice();l.splice(i,1);saveKw(l)}
+function resetKw(){if(confirm('Khôi phục danh sách từ khóa mặc định?'))saveKw(DEFAULT_KW.slice())}
+
+function openShop(id){PAGE.shop=id;PAGE.page=1;renderAll();window.scrollTo(0,0)}
+function renderShopDetail(id){
+  const s=shops().find(x=>x.storeId===id); if(!s){PAGE.shop=null;return renderView()}
+  const rev=s.orders.filter(o=>o.status!=='Đã hủy').reduce((a,o)=>a+(Number(o.total||o.subtotal)||0),0);
+  $('view').innerHTML=`<button class="btn sec" onclick="PAGE.shop=null;renderAll()">← Danh sách shop</button>
+  <div class="card" style="margin-top:10px">
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <div><b style="font-size:20px">${esc(s.name)}</b> ${s.mod.suspended?'<span class="badge b-bad">Bị khóa</span>':'<span class="badge b-ok">Hoạt động</span>'}
+      <div class="muted">/${esc(s.storeId)} · tài khoản: ${esc(s.owner)} · đăng ký: ${esc(s.createdAt)}</div>
+      <div class="muted">${esc(s.info.description||'')}</div></div>
+      <span style="flex:1"></span>
+      <button class="btn sec" onclick="window.open('/${esc(s.storeId)}','_blank')"><i class="fas fa-external-link-alt"></i> Mở trang shop</button>
+      <button class="btn sec" onclick="openChat('${esc(s.storeId)}')"><i class="fas fa-comment"></i> Nhắn shop</button>
+      ${s.mod.suspended?`<button class="btn ok" onclick="setSuspend('${esc(s.storeId)}',false)">Mở khóa shop</button>`:`<button class="btn bad" onclick="askSuspend('${esc(s.storeId)}')">Khóa shop</button>`}
+    </div>
+    ${s.mod.suspended?`<p class="muted" style="color:#fca5a5">Lý do khóa: ${esc(s.mod.reason||'—')}</p>`:''}
+    ${shopStatsHtml(s)}
+  </div>
+  <h3>Sản phẩm</h3>
+  ${prodTable(s.products.map(p=>({s,key:'p_'+p.id,it:p})),false)}
+  <h3>Combo</h3>
+  ${comboTable(s.combos.map(c=>({s,key:'c_'+c.id,it:c})),false)}
+  ${shopStockHtml(s)}
+  ${shopOrdersHtml(s)}
+  ${shopImportsHtml(s)}
+  <div class="danger-zone">
+    <b style="color:#fca5a5"><i class="fas fa-triangle-exclamation"></i> Vùng nguy hiểm</b>
+    <p class="muted">Xóa vĩnh viễn shop này cùng tài khoản đăng nhập, sản phẩm, combo, đơn hàng, lịch sử nhập, toàn bộ chat và ảnh lưu trên Firebase Storage. Không thể khôi phục.</p>
+    <button class="btn del" onclick="askDeleteShop('${esc(s.storeId)}')"><i class="fas fa-trash"></i> Xóa vĩnh viễn shop này</button>
+  </div>`;
+}
+
+/* ================= THỐNG KÊ TỔNG HỢP: ĐƠN HÀNG / BÁN / NHẬP / TIỀN ================= */
+const RANGES={all:'Tất cả',today:'Hôm nay','7':'7 ngày','30':'30 ngày',month:'Tháng này'};
+const ORDER_STATUSES=['Chờ xác nhận','Đã chuyển khoản','Đã xác nhận','Đã chuẩn bị hàng','Mời đến lấy hàng','Đang giao hàng','Hoàn thành','Đã hủy'];
+const ST_CLS={'Hoàn thành':'b-ok','Đã hủy':'b-bad','Chờ xác nhận':'b-warn','Đã chuyển khoản':'b-warn','Đã xác nhận':'b-mut','Đang giao hàng':'b-mut','Đã chuẩn bị hàng':'b-mut','Mời đến lấy hàng':'b-warn'};
+let ORD_ROWS=[], ORD_FILTERED=[], IMP_FILTERED=[];
+
+function rangeStart(){
+  const r=PAGE.range||'all', d=new Date();
+  if(r==='all') return 0;
+  if(r==='today'){d.setHours(0,0,0,0);return d.getTime()}
+  if(r==='month') return new Date(d.getFullYear(),d.getMonth(),1).getTime();
+  return Date.now()-Number(r)*864e5;
+}
+const inRange=t=>(Number(t)||0)>=rangeStart();
+function rangeBar(){
+  return `<div class="toolbar">${Object.keys(RANGES).map(k=>`<button class="btn ${(PAGE.range||'all')===k?'':'sec'}" onclick="setRange('${k}')">${RANGES[k]}</button>`).join('')}</div>`;
+}
+function setRange(k){PAGE.range=k;PAGE.page=1;renderAll()}
+function goPage(n){PAGE.page=n;renderAll();window.scrollTo(0,0)}
+function pager(total,per){
+  const pages=Math.max(1,Math.ceil(total/per));
+  PAGE.page=Math.min(Math.max(PAGE.page||1,1),pages);
+  return pages>1
+    ?`<div class="toolbar" style="margin-top:10px;justify-content:center;align-items:center"><button class="btn sec" ${PAGE.page<=1?'disabled':''} onclick="goPage(${PAGE.page-1})">←</button><span class="muted">Trang ${PAGE.page}/${pages} · ${total} mục</span><button class="btn sec" ${PAGE.page>=pages?'disabled':''} onclick="goPage(${PAGE.page+1})">→</button></div>`
+    :`<p class="muted">${total} mục</p>`;
+}
+const orderGoods=o=>Number(o.subtotal)||0;
+const orderShip=o=>Number(o.shippingFee)||0;
+const orderTotal=o=>Number(o.total)||Number(o.subtotal)||0;
+const stBadge=st=>`<span class="badge ${ST_CLS[st]||'b-mut'}">${esc(st||'—')}</span>`;
+const itemsText=o=>arr(o.items).map(it=>(it.type==='combo'?'[Combo] ':'')+(it.name||'?')+' ×'+(it.qty||0)).join(', ');
+const payText=o=>o.paymentMethod==='cod'?'COD':o.paymentMethod==='bank'?'Chuyển khoản':(o.paymentMethod||'—');
+const delText=o=>o.deliveryMethod==='pickup'?'Tự đến lấy':(o.deliveryMethod?'Giao tận nơi':'—');
+function attrText(it){
+  const out=[];
+  if(it.selectedAttrs&&typeof it.selectedAttrs==='object') Object.entries(it.selectedAttrs).forEach(([k,v])=>out.push(k+': '+v));
+  else if(it.flavor||it.selectedFlavor) out.push(it.flavor||it.selectedFlavor);
+  if(it.selectedAttributes&&typeof it.selectedAttributes==='object') Object.values(it.selectedAttributes).forEach(a=>{ if(a&&typeof a==='object') Object.entries(a).forEach(([k,v])=>out.push(k+': '+v)) });
+  return out.join(', ');
+}
+const impTotal=h=>Number(h.totalCost)||((Number(h.quantity)||0)*(Number(h.importPrice)||0));
+const statBox=(label,val,cls,small)=>`<div class="stat ${cls||''}"><b style="${small?'font-size:20px':''}">${val}</b><span>${label}</span></div>`;
+
+/* Giá vốn ước tính của 1 đơn = giá nhập bình quân hiện tại của sản phẩm x số lượng (combo thì cộng các sản phẩm bên trong) */
+function orderCost(s,o){
+  let c=0;
+  arr(o.items).forEach(it=>{
+    const q=Number(it.qty)||0;
+    if(it.type==='combo'){
+      const cb=s.combos.find(x=>x.id==it.id);
+      arr(cb?cb.items:it.items).forEach(ci=>{const p=s.products.find(x=>x.id==ci.productId); c+=(p?Number(p.importPrice)||0:0)*(Number(ci.qty)||0)*q});
+    }else{
+      const p=s.products.find(x=>x.id==it.id); c+=(p?Number(p.importPrice)||0:0)*q;
+    }
+  });
+  return c;
+}
+function calc(s){
+  const r={orders:0,cancel:0,done:0,pending:0,goods:0,ship:0,total:0,doneTotal:0,units:0,cost:0,impN:0,impQty:0,impCost:0,cust:new Set()};
+  s.orders.forEach(o=>{
+    if(!inRange(o.timestamp)) return;
+    r.orders++;
+    if(o.status==='Đã hủy'){r.cancel++;return}
+    if(o.status==='Hoàn thành'){r.done++;r.doneTotal+=orderTotal(o)} else r.pending++;
+    r.goods+=orderGoods(o); r.ship+=orderShip(o); r.total+=orderTotal(o);
+    arr(o.items).forEach(it=>{r.units+=Number(it.qty)||0});
+    r.cost+=orderCost(s,o);
+    const ph=(o.customerInfo||{}).phone; if(ph) r.cust.add(ph);
+  });
+  s.imports.forEach(h=>{
+    if(!inRange(h.id)) return;
+    r.impN++; r.impQty+=Number(h.quantity)||0; r.impCost+=impTotal(h);
+  });
+  r.profit=r.goods-r.cost; r.customers=r.cust.size;
+  return r;
+}
+function sumCalc(list){
+  const t={orders:0,cancel:0,done:0,pending:0,goods:0,ship:0,total:0,doneTotal:0,units:0,cost:0,impN:0,impQty:0,impCost:0,cust:new Set()};
+  list.forEach(r=>{Object.keys(t).forEach(k=>{if(k!=='cust')t[k]+=r[k]}); r.cust.forEach(p=>t.cust.add(p))});
+  t.profit=t.goods-t.cost; t.customers=t.cust.size; return t;
+}
+function statsGrid(c){
+  return `<div class="stats">
+    ${statBox('Tổng đơn hàng',c.orders)}
+    ${statBox('Đang xử lý',c.pending,c.pending?'':'')}
+    ${statBox('Hoàn thành',c.done)}
+    ${statBox('Đã hủy',c.cancel,c.cancel?'danger':'')}
+    ${statBox('Doanh thu hàng (không tính hủy)',money(c.goods),'',1)}
+    ${statBox('Tiền thu đã hoàn thành (gồm ship)',money(c.doneTotal),'',1)}
+    ${statBox('Phí ship thu của khách',money(c.ship),'',1)}
+    ${statBox('Sản phẩm bán ra',c.units)}
+    ${statBox('Lượt nhập hàng',c.impN)}
+    ${statBox('Số lượng nhập',c.impQty)}
+    ${statBox('Tiền nhập hàng',money(c.impCost),'',1)}
+    ${statBox('Lợi nhuận ước tính',money(c.profit),c.profit<0?'danger':'',1)}
+    ${statBox('Khách hàng (theo SĐT)',c.customers)}
+  </div><p class="muted">Lợi nhuận ước tính = doanh thu hàng trừ giá vốn (giá nhập bình quân hiện tại x số lượng bán), không tính phí ship và đơn đã hủy.</p>`;
+}
+function allOrders(){
+  const rows=[]; shops().forEach(s=>s.orders.forEach(o=>{ if(inRange(o.timestamp)) rows.push({s,o}) }));
+  return rows.sort((a,b)=>(Number(b.o.timestamp)||0)-(Number(a.o.timestamp)||0));
+}
+function allImports(){
+  const rows=[]; shops().forEach(s=>s.imports.forEach(h=>{ if(inRange(h.id)) rows.push({s,h}) }));
+  return rows.sort((a,b)=>(Number(b.h.id)||0)-(Number(a.h.id)||0));
+}
+function fmtTime(ts){const d=new Date(Number(ts)||0); return d.getTime()?d.toLocaleString('vi-VN'):'—'}
+
+/* ----- Biểu đồ doanh thu 30 ngày gần nhất ----- */
+function chartHtml(S){
+  const n=30, t0=new Date(); t0.setHours(0,0,0,0);
+  const days=[]; for(let i=n-1;i>=0;i--){const d=new Date(t0); d.setDate(d.getDate()-i); days.push({t:d.getTime(),rev:0,n:0})}
+  S.forEach(s=>s.orders.forEach(o=>{
+    if(o.status==='Đã hủy') return;
+    const idx=Math.floor(((Number(o.timestamp)||0)-days[0].t)/864e5);
+    if(idx>=0&&idx<n){days[idx].rev+=orderGoods(o);days[idx].n++}
+  }));
+  const max=Math.max(1,...days.map(d=>d.rev));
+  const lab=t=>{const d=new Date(t);return d.getDate()+'/'+(d.getMonth()+1)};
+  return `<div class="card"><b>Doanh thu hàng 30 ngày gần nhất</b>
+    <div class="chart">${days.map(d=>`<div class="bar" title="${lab(d.t)}: ${esc(money(d.rev))} · ${d.n} đơn" style="height:${Math.max(2,d.rev/max*100)}%"></div>`).join('')}</div>
+    <div class="chartlab"><span>${lab(days[0].t)}</span><span>Cao nhất: ${money(max===1&&!days.some(d=>d.rev)?0:max)}/ngày</span><span>${lab(days[n-1].t)}</span></div></div>`;
+}
+
+/* ----- TAB: TỔNG QUAN ----- */
+function viewOverview(){
+  const S=shops(); const per=S.map(s=>({s,c:calc(s)})); const T=sumCalc(per.map(x=>x.c));
+  const sorts={rev:['Doanh thu',x=>x.c.goods],orders:['Số đơn',x=>x.c.orders],units:['SP bán ra',x=>x.c.units],imp:['Tiền nhập hàng',x=>x.c.impCost],profit:['Lợi nhuận ước tính',x=>x.c.profit]};
+  const sk=sorts[PAGE.sort]?PAGE.sort:'rev';
+  per.sort((a,b)=>sorts[sk][1](b)-sorts[sk][1](a));
+  // Top sản phẩm bán chạy trong khoảng thời gian
+  const top={};
+  S.forEach(s=>s.orders.forEach(o=>{
+    if(o.status==='Đã hủy'||!inRange(o.timestamp)) return;
+    arr(o.items).forEach(it=>{
+      const k=s.storeId+'|'+(it.type||'p')+'|'+it.id; const q=Number(it.qty)||0;
+      const t=top[k]||(top[k]={name:it.name||'?',combo:it.type==='combo',shop:s.name,qty:0,rev:0});
+      t.qty+=q; t.rev+=(Number(it.price)||0)*q;
+    });
+  }));
+  const topList=Object.values(top).sort((a,b)=>b.qty-a.qty).slice(0,10);
+  $('view').innerHTML=`${rangeBar()}${statsGrid(T)}${chartHtml(S)}
+  <div class="toolbar" style="align-items:center"><b>Xếp hạng shop theo</b><select id="sortSel" style="max-width:220px">${Object.keys(sorts).map(k=>`<option value="${k}" ${k===sk?'selected':''}>${sorts[k][0]}</option>`).join('')}</select></div>
+  <div class="tblw"><table><thead><tr><th>#</th><th>Shop</th><th>Đơn</th><th>Hoàn thành</th><th>Hủy</th><th>SP bán</th><th>SP nhập</th><th>Doanh thu</th><th>Tiền nhập</th><th>LN ước tính</th><th></th></tr></thead><tbody>
+  ${per.map((x,i)=>`<tr><td class="muted">${i+1}</td><td><b>${esc(x.s.name)}</b>${x.s.mod.suspended?' <span class="badge b-bad">Khóa</span>':''}<div class="muted">/${esc(x.s.storeId)}</div></td>
+    <td>${x.c.orders}</td><td>${x.c.done}</td><td>${x.c.cancel}</td><td>${x.c.units}</td><td>${x.c.impQty}</td>
+    <td>${money(x.c.goods)}</td><td>${money(x.c.impCost)}</td><td style="${x.c.profit<0?'color:#f87171':''}">${money(x.c.profit)}</td>
+    <td><button class="btn" onclick="openShop('${esc(x.s.storeId)}')">Xem</button></td></tr>`).join('')||'<tr><td colspan="11" class="empty">Chưa có shop nào</td></tr>'}
+  ${per.length?`<tr><td></td><td><b>TỔNG</b></td><td><b>${T.orders}</b></td><td><b>${T.done}</b></td><td><b>${T.cancel}</b></td><td><b>${T.units}</b></td><td><b>${T.impQty}</b></td><td><b>${money(T.goods)}</b></td><td><b>${money(T.impCost)}</b></td><td><b>${money(T.profit)}</b></td><td></td></tr>`:''}
+  </tbody></table></div>
+  <h3>Top 10 sản phẩm bán chạy</h3>
+  <div class="tblw"><table><thead><tr><th>#</th><th>Sản phẩm</th><th>Shop</th><th>Đã bán</th><th>Doanh thu</th></tr></thead><tbody>
+  ${topList.map((t,i)=>`<tr><td class="muted">${i+1}</td><td><b>${esc(t.name)}</b> ${t.combo?'<span class="badge b-mut">Combo</span>':''}</td><td>${esc(t.shop)}</td><td>${t.qty}</td><td>${money(t.rev)}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">Chưa có đơn trong khoảng thời gian này</td></tr>'}
+  </tbody></table></div>`;
+  $('sortSel').onchange=e=>{PAGE.sort=e.target.value;viewOverview()};
+}
+
+/* ----- TAB: TẤT CẢ ĐƠN HÀNG ----- */
+function orderRowsHtml(rows,showShop){
+  ORD_ROWS=rows.map(r=>r);
+  return rows.map((r,i)=>{const o=r.o,c=o.customerInfo||{};
+    return `<tr class="${o.status==='Đã hủy'?'hid':''}"><td><b>${esc(o.orderId||'—')}</b><div class="muted">${esc(fmtTime(o.timestamp))}</div></td>
+    ${showShop?`<td>${esc(r.s.name)}</td>`:''}
+    <td>${esc(c.fullName||'—')}<div class="muted">${esc(c.phone||'')}</div></td>
+    <td style="max-width:260px"><div class="muted" style="font-size:12px;color:var(--ink)">${esc(itemsText(o))}</div></td>
+    <td>${esc(payText(o))}<div class="muted">${esc(delText(o))}</div></td>
+    <td><b>${money(orderTotal(o))}</b>${orderShip(o)?`<div class="muted">ship ${money(orderShip(o))}</div>`:''}</td>
+    <td>${stBadge(o.status)}</td>
+    <td><button class="btn sec" onclick="openOrder(${i})">Chi tiết</button></td></tr>`}).join('');
+}
+function viewOrders(){
+  const q=norm(PAGE.q||''), S=shops().slice().sort((a,b)=>a.name.localeCompare(b.name));
+  const rows=allOrders().filter(r=>(!PAGE.status||r.o.status===PAGE.status)&&(!PAGE.shopF||r.s.storeId===PAGE.shopF)&&
+    (!q||norm([r.o.orderId,r.s.name,(r.o.customerInfo||{}).fullName,(r.o.customerInfo||{}).phone,itemsText(r.o)].join(' ')).includes(q)));
+  ORD_FILTERED=rows;
+  const live=rows.filter(r=>r.o.status!=='Đã hủy');
+  const sumTotal=live.reduce((a,r)=>a+orderTotal(r.o),0), sumGoods=live.reduce((a,r)=>a+orderGoods(r.o),0), units=live.reduce((a,r)=>a+arr(r.o.items).reduce((x,it)=>x+(Number(it.qty)||0),0),0);
+  const pg=pager(rows.length,50), part=rows.slice((PAGE.page-1)*50,PAGE.page*50);
+  $('view').innerHTML=`${rangeBar()}
+  <div class="stats">${statBox('Đơn khớp bộ lọc',rows.length)}${statBox('SP bán ra (không tính hủy)',units)}${statBox('Tiền hàng',money(sumGoods),'',1)}${statBox('Tổng thu (gồm ship)',money(sumTotal),'',1)}</div>
+  <div class="toolbar"><input id="fq" placeholder="🔍 Mã đơn, khách, SĐT, sản phẩm..." value="${esc(PAGE.q||'')}">
+   <select id="fStatus" style="max-width:180px"><option value="">Mọi trạng thái</option>${ORDER_STATUSES.map(x=>`<option ${PAGE.status===x?'selected':''}>${x}</option>`).join('')}</select>
+   <select id="fShop" style="max-width:220px"><option value="">Mọi shop</option>${S.map(s=>`<option value="${esc(s.storeId)}" ${PAGE.shopF===s.storeId?'selected':''}>${esc(s.name)}</option>`).join('')}</select>
+   <button class="btn sec" onclick="exportOrdersCsv()"><i class="fas fa-file-csv"></i> Xuất CSV</button></div>
+  <div class="tblw"><table><thead><tr><th>Đơn</th><th>Shop</th><th>Khách</th><th>Mặt hàng</th><th>Thanh toán</th><th>Tổng</th><th>Trạng thái</th><th></th></tr></thead><tbody>
+  ${orderRowsHtml(part,true)||'<tr><td colspan="8" class="empty">Không có đơn hàng</td></tr>'}</tbody></table></div>${pg}`;
+  $('fq').oninput=e=>{PAGE.q=e.target.value;PAGE.page=1;const p=e.target.selectionStart;viewOrders();$('fq').focus();$('fq').setSelectionRange(p,p)};
+  $('fStatus').onchange=e=>{PAGE.status=e.target.value;PAGE.page=1;viewOrders()};
+  $('fShop').onchange=e=>{PAGE.shopF=e.target.value;PAGE.page=1;viewOrders()};
+}
+function openOrder(i){
+  const r=ORD_ROWS[i]; if(!r) return; const o=r.o, c=o.customerInfo||{};
+  $('modalRoot').innerHTML=`<div class="modal" onclick="if(event.target===this)this.remove()"><div class="box" style="max-width:640px;max-height:90vh;overflow:auto">
+   <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0">Đơn ${esc(o.orderId||'')}</h3>${stBadge(o.status)}</div>
+   <p class="muted" style="text-align:left;margin:6px 0">${esc(r.s.name)} · ${esc(fmtTime(o.timestamp))}</p>
+   <div class="card" style="font-size:13px;line-height:1.7"><b>${esc(c.fullName||'—')}</b> · ${esc(c.phone||'—')}<br>${esc(c.address||'Không có địa chỉ (tự đến lấy)')}<br>
+    <span class="muted">${esc(payText(o))} · ${esc(delText(o))}${c.note?' · Ghi chú: '+esc(c.note):''}</span></div>
+   <div class="tblw"><table><thead><tr><th>Sản phẩm</th><th>SL</th><th>Đơn giá</th><th>Thành tiền</th></tr></thead><tbody>
+   ${arr(o.items).map(it=>`<tr><td><b>${esc(it.name||'?')}</b> ${it.type==='combo'?'<span class="badge b-mut">Combo</span>':''}${attrText(it)?`<div class="muted">${esc(attrText(it))}</div>`:''}</td><td>${esc(it.qty||0)}</td><td>${money(it.price)}</td><td>${money((Number(it.price)||0)*(Number(it.qty)||0))}</td></tr>`).join('')}
+   </tbody></table></div>
+   <p style="text-align:right;margin:10px 0 0;font-size:13px">Tiền hàng: <b>${money(orderGoods(o))}</b><br>Phí ship: <b>${money(orderShip(o))}</b>${o.shipping&&o.shipping.pending?' <span class="muted">(shop báo sau)</span>':''}<br><span style="font-size:16px">Tổng: <b>${money(orderTotal(o))}</b></span></p>
+   <div style="text-align:right;margin-top:12px"><button class="btn sec" onclick="$('modalRoot').innerHTML=''">Đóng</button></div></div></div>`;
+}
+function csvCell(v){let s=String(v==null?'':v); if(/^[=+\-@\t\r]/.test(s)) s="'"+s; return '"'+s.replace(/"/g,'""')+'"'}
+function downloadCsv(name,rows){
+  const txt='\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'})); a.download=name;
+  document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+}
+function exportOrdersCsv(){
+  const head=['Mã đơn','Thời gian','Shop','Mã shop','Khách','SĐT','Địa chỉ','Mặt hàng','Số lượng','Thanh toán','Nhận hàng','Tiền hàng','Phí ship','Tổng','Trạng thái'];
+  const rows=ORD_FILTERED.map(({s,o})=>{const c=o.customerInfo||{};
+    return [o.orderId,fmtTime(o.timestamp),s.name,s.storeId,c.fullName,c.phone,c.address,itemsText(o),arr(o.items).reduce((a,it)=>a+(Number(it.qty)||0),0),payText(o),delText(o),orderGoods(o),orderShip(o),orderTotal(o),o.status]});
+  downloadCsv('don-hang-s-stores.csv',[head,...rows]); toast('Đã xuất '+rows.length+' đơn');
+}
+
+/* ----- TAB: NHẬP HÀNG ----- */
+function importRowsHtml(rows,showShop){
+  return rows.map(({s,h})=>`<tr><td class="muted">${esc(h.date||fmtTime(h.id))}</td>${showShop?`<td>${esc(s.name)}</td>`:''}
+    <td><b>${esc(h.productName||'?')}</b>${h.attributeValue?`<div class="muted">${esc((h.attributeName?h.attributeName+': ':'')+h.attributeValue)}</div>`:''}${h.note?`<div class="muted">${esc(h.note)}</div>`:''}</td>
+    <td>${esc(h.quantity||0)}</td><td>${money(h.importPrice)}</td><td><b>${money(impTotal(h))}</b></td>
+    <td>${/^https?:\/\//.test(h.invoiceImage||'')?`<a href="${esc(h.invoiceImage)}" target="_blank" rel="noopener noreferrer" style="color:#a78bfa">Hóa đơn</a>`:'—'}</td></tr>`).join('');
+}
+function viewImports(){
+  const q=norm(PAGE.q||''), S=shops().slice().sort((a,b)=>a.name.localeCompare(b.name));
+  const rows=allImports().filter(r=>(!PAGE.shopF||r.s.storeId===PAGE.shopF)&&(!q||norm([r.h.productName,r.s.name,r.h.note].join(' ')).includes(q)));
+  IMP_FILTERED=rows;
+  const qty=rows.reduce((a,r)=>a+(Number(r.h.quantity)||0),0), cost=rows.reduce((a,r)=>a+impTotal(r.h),0);
+  const pg=pager(rows.length,50), part=rows.slice((PAGE.page-1)*50,PAGE.page*50);
+  $('view').innerHTML=`${rangeBar()}
+  <div class="stats">${statBox('Lượt nhập',rows.length)}${statBox('Tổng số lượng nhập',qty)}${statBox('Tổng tiền nhập',money(cost),'',1)}</div>
+  <div class="toolbar"><input id="fq" placeholder="🔍 Sản phẩm, shop, ghi chú..." value="${esc(PAGE.q||'')}">
+   <select id="fShop" style="max-width:220px"><option value="">Mọi shop</option>${S.map(s=>`<option value="${esc(s.storeId)}" ${PAGE.shopF===s.storeId?'selected':''}>${esc(s.name)}</option>`).join('')}</select>
+   <button class="btn sec" onclick="exportImportsCsv()"><i class="fas fa-file-csv"></i> Xuất CSV</button></div>
+  <div class="tblw"><table><thead><tr><th>Thời gian</th><th>Shop</th><th>Sản phẩm</th><th>SL</th><th>Giá nhập</th><th>Thành tiền</th><th></th></tr></thead><tbody>
+  ${importRowsHtml(part,true)||'<tr><td colspan="7" class="empty">Chưa có lịch sử nhập hàng</td></tr>'}</tbody></table></div>${pg}`;
+  $('fq').oninput=e=>{PAGE.q=e.target.value;PAGE.page=1;const p=e.target.selectionStart;viewImports();$('fq').focus();$('fq').setSelectionRange(p,p)};
+  $('fShop').onchange=e=>{PAGE.shopF=e.target.value;PAGE.page=1;viewImports()};
+}
+function exportImportsCsv(){
+  const head=['Thời gian','Shop','Mã shop','Sản phẩm','Thuộc tính','Số lượng','Giá nhập','Thành tiền','Ghi chú'];
+  const rows=IMP_FILTERED.map(({s,h})=>[h.date||fmtTime(h.id),s.name,s.storeId,h.productName,(h.attributeName?h.attributeName+': ':'')+(h.attributeValue||''),h.quantity,h.importPrice,impTotal(h),h.note]);
+  downloadCsv('nhap-hang-s-stores.csv',[head,...rows]); toast('Đã xuất '+rows.length+' lượt nhập');
+}
+
+/* ----- CHI TIẾT 1 SHOP: thống kê + bán/nhập theo sản phẩm + đơn + nhập ----- */
+function soldMap(s,useRange){
+  const m={};
+  s.orders.forEach(o=>{
+    if(o.status==='Đã hủy'||(useRange&&!inRange(o.timestamp))) return;
+    arr(o.items).forEach(it=>{
+      const q=Number(it.qty)||0;
+      if(it.type==='combo'){ const cb=s.combos.find(x=>x.id==it.id); arr(cb?cb.items:it.items).forEach(ci=>{m[ci.productId]=(m[ci.productId]||0)+(Number(ci.qty)||0)*q}); }
+      else m[it.id]=(m[it.id]||0)+q;
+    });
+  });
+  return m;
+}
+function shopStatsHtml(s){ return rangeBar()+statsGrid(calc(s)); }
+function shopStockHtml(s){
+  const sold=soldMap(s,true), soldAll=soldMap(s,false), imp={};
+  s.imports.forEach(h=>{ if(inRange(h.id)) imp[h.productId]=(imp[h.productId]||0)+(Number(h.quantity)||0) });
+  return `<h3>Bán / nhập theo sản phẩm</h3><div class="tblw"><table><thead><tr><th>Sản phẩm</th><th>Giá nhập</th><th>Giá bán</th><th>Đã bán</th><th>Đã nhập</th><th>Tổng nhập</th><th>Còn lại</th></tr></thead><tbody>
+  ${s.products.map(p=>{const left=(Number(p.stock)||0)-(soldAll[p.id]||0);
+    return `<tr><td><b>${esc(p.name)}</b></td><td>${money(p.importPrice)}</td><td>${money(p.salePrice||p.price)}</td><td>${sold[p.id]||0}</td><td>${imp[p.id]||0}</td><td>${esc(p.stock==null?'—':p.stock)}</td><td style="${left<0?'color:#f87171':''}">${left}</td></tr>`}).join('')||'<tr><td colspan="7" class="empty">Chưa có sản phẩm</td></tr>'}
+  </tbody></table></div><p class="muted">"Đã bán/Đã nhập" theo khoảng thời gian đang chọn; "Còn lại" = tổng nhập trừ tổng đã bán (không tính đơn hủy), tính trên toàn thời gian.</p>`;
+}
+function shopOrdersHtml(s){
+  const rows=s.orders.filter(o=>inRange(o.timestamp)).sort((a,b)=>(Number(b.timestamp)||0)-(Number(a.timestamp)||0)).slice(0,100).map(o=>({s,o}));
+  return `<h3>Đơn hàng${rows.length>=100?' (100 đơn mới nhất)':''}</h3><div class="tblw"><table><thead><tr><th>Đơn</th><th>Khách</th><th>Mặt hàng</th><th>Thanh toán</th><th>Tổng</th><th>Trạng thái</th><th></th></tr></thead><tbody>
+  ${orderRowsHtml(rows,false)||'<tr><td colspan="7" class="empty">Chưa có đơn hàng</td></tr>'}</tbody></table></div>`;
+}
+function shopImportsHtml(s){
+  const rows=s.imports.filter(h=>inRange(h.id)).sort((a,b)=>(Number(b.id)||0)-(Number(a.id)||0)).slice(0,100).map(h=>({s,h}));
+  return `<h3>Lịch sử nhập hàng${rows.length>=100?' (100 lượt mới nhất)':''}</h3><div class="tblw"><table><thead><tr><th>Thời gian</th><th>Sản phẩm</th><th>SL</th><th>Giá nhập</th><th>Thành tiền</th><th></th></tr></thead><tbody>
+  ${importRowsHtml(rows,false)||'<tr><td colspan="6" class="empty">Chưa có lịch sử nhập hàng</td></tr>'}</tbody></table></div>`;
+}
+
+/* ================= KIỂM DUYỆT ================= */
+function ask(title,placeholder,cb){
+  $('modalRoot').innerHTML=`<div class="modal"><form class="box"><h3 style="margin:0 0 10px">${title}</h3><textarea id="mReason" rows="3" placeholder="${placeholder}" required></textarea>
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button type="button" class="btn sec" id="mNo">Hủy</button><button class="btn bad">Xác nhận</button></div></form></div>`;
+  $('mNo').onclick=()=>$('modalRoot').innerHTML='';
+  $('modalRoot').querySelector('form').onsubmit=e=>{e.preventDefault();const r=$('mReason').value.trim();$('modalRoot').innerHTML='';cb(r)};
+  $('mReason').focus();
+}
+function askHide(sid,key){ask('Ẩn / gỡ sản phẩm này','Lý do (shop sẽ thấy lý do này)',r=>setHidden(sid,key,true,r))}
+async function setHidden(sid,key,on,reason){
+  try{
+    await db.ref(`moderation/${sid}/hidden/${key}`).set(on?{reason:reason||'Vi phạm quy định',at:Date.now()}:null);
+    toast(on?'Đã ẩn sản phẩm khỏi cửa hàng':'Đã bỏ ẩn');
+    if(on) notifyShop(sid,`⚠️ Admin đã ẩn một sản phẩm của shop. Lý do: ${reason||'Vi phạm quy định'}. Vui lòng kiểm tra lại.`);
+  }catch(e){toast('Lỗi: '+e.message+' — kiểm tra Database Rules')}
+}
+function askSuspend(sid){ask('Khóa shop (khách không thể xem/đặt hàng)','Lý do khóa (shop sẽ thấy lý do này)',r=>setSuspend(sid,true,r))}
+async function setSuspend(sid,on,reason){
+  try{
+    await db.ref(`moderation/${sid}/suspended`).set(on?true:null);
+    await db.ref(`moderation/${sid}/reason`).set(on?(reason||'Vi phạm quy định'):null);
+    await db.ref(`moderation/${sid}/suspendedAt`).set(on?Date.now():null);
+    toast(on?'Đã khóa shop':'Đã mở khóa shop');
+    notifyShop(sid,on?`🚫 Shop của bạn đã bị tạm khóa. Lý do: ${reason||'Vi phạm quy định'}. Liên hệ admin để được hỗ trợ.`:'✅ Shop của bạn đã được mở khóa.');
+  }catch(e){toast('Lỗi: '+e.message+' — kiểm tra Database Rules')}
+}
+
+/* ================= XÓA VĨNH VIỄN SHOP ================= */
+function askDeleteShop(sid){
+  const s=shops().find(x=>x.storeId===sid); const name=s?s.name:sid;
+  $('modalRoot').innerHTML=`<div class="modal"><form class="box" id="delForm">
+    <h3 style="margin:0 0 8px;color:#fca5a5"><i class="fas fa-triangle-exclamation"></i> Xóa vĩnh viễn shop</h3>
+    <p style="font-size:14px;margin:0 0 8px">Shop: <b>${esc(name)}</b> <span class="muted">(/${esc(sid)})</span></p>
+    <p class="muted" style="margin:0 0 10px">Sẽ xóa: tài khoản đăng nhập, sản phẩm, combo, đơn hàng, lịch sử nhập, toàn bộ chat, trạng thái kiểm duyệt và ảnh trên Firebase Storage. <b style="color:#fca5a5">Không thể khôi phục.</b></p>
+    <label class="muted">Lý do (lưu vào nhật ký admin)</label>
+    <input id="delReason" placeholder="VD: Bán hàng cấm" required>
+    <label class="muted" style="display:block;margin-top:10px">Gõ chính xác mã shop <b>${esc(sid)}</b> để xác nhận</label>
+    <input id="delConfirm" autocomplete="off" required>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button type="button" class="btn sec" id="delNo">Hủy</button><button class="btn del" id="delGo" disabled>Xóa vĩnh viễn</button></div>
+  </form></div>`;
+  $('delNo').onclick=()=>$('modalRoot').innerHTML='';
+  $('delConfirm').oninput=e=>{$('delGo').disabled=e.target.value.trim()!==sid};
+  $('delForm').onsubmit=e=>{e.preventDefault(); if($('delConfirm').value.trim()!==sid)return; deleteShopForever(sid,$('delReason').value.trim())};
+  $('delReason').focus();
+}
+async function deleteStorageFolder(ref){
+  let n=0, fail=0;
+  const r=await ref.listAll();
+  for(const it of r.items){ try{await it.delete();n++}catch(e){fail++} }
+  for(const p of r.prefixes){ const x=await deleteStorageFolder(p); n+=x.n; fail+=x.fail; }
+  return {n,fail};
+}
+async function deleteShopForever(sid,reason){
+  const s=shops().find(x=>x.storeId===sid);
+  const btn=$('delGo'); btn.disabled=true; btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Đang xóa...';
+  try{
+    // 1) Ngừng nghe chat của shop này
+    if(currentRoom===sid){ if(roomRef)roomRef.off(); currentRoom=null; $('chatTitle').textContent='Chọn một shop'; $('chatForm').classList.add('hidden'); $('chatMsgs').innerHTML='<div class="empty">Chọn shop ở danh sách bên trái để nhắn tin</div>'; }
+    // 2) Gom tất cả đường dẫn Database cần xóa
+    const updates={};
+    updates['stores/'+sid]=null;
+    updates['moderation/'+sid]=null;
+    Object.keys(USERS).forEach(k=>{ if(USERS[k]&&USERS[k].storeId===sid) updates['users/'+k]=null; });
+    const cs=await db.ref('chats').orderByKey().startAt(sid+'_').endAt(sid+'_\uf8ff').once('value');
+    cs.forEach(c=>{updates['chats/'+c.key]=null});
+    updates['adminConfig/deletedShops/'+sid]={name:s?s.name:sid,owner:s?s.owner:'',reason:reason||'',at:Date.now(),by:ADMIN_EMAIL};
+    await db.ref().update(updates);
+    // 3) Xóa ảnh trên Firebase Storage (hóa đơn nhập hàng, v.v.)
+    let st={n:0,fail:0}, stErr='';
+    try{ st=await deleteStorageFolder(storage.ref('invoices/'+sid)); }
+    catch(e){ if(e.code!=='storage/object-not-found') stErr=e.code||e.message; }
+    $('modalRoot').innerHTML='';
+    PAGE.shop=null; renderAll();
+    toast('✅ Đã xóa vĩnh viễn shop "'+(s?s.name:sid)+'"');
+    if(stErr) toast('⚠️ Dữ liệu đã xóa, nhưng chưa xóa được ảnh Storage ('+stErr+'). Kiểm tra Storage Rules.');
+    else if(st.fail) toast('⚠️ Còn '+st.fail+' ảnh Storage chưa xóa được.');
+  }catch(e){
+    btn.disabled=false; btn.innerHTML='Xóa vĩnh viễn';
+    toast('Lỗi khi xóa: '+e.message+' — kiểm tra Database Rules');
+  }
+}
+
+/* ================= CHAT BONG BÓNG ================= */
+const roomId=sid=>sid+'_ADMIN';
+$('chatFab').onclick=()=>{$('chatPanel').classList.toggle('hidden');renderChatList()};
+$('chatSearch').oninput=renderChatList;
+$('chatBack').onclick=()=>{$('chatPanel').classList.remove('inroom')};
+function lastOf(sid){const r=CHATS[roomId(sid)];return r&&r.lastMessage||null}
+/* Số tin của shop chưa được admin xem (tính từ cờ read nên đúng trên mọi thiết bị) */
+function unreadCount(sid){
+  const r=CHATS[roomId(sid)]; if(!r||!r.messages) return 0;
+  return Object.values(r.messages).filter(m=>m&&m.sender==='seller'&&!m.read&&!m.recalled).length;
+}
+const unreadOf=sid=>unreadCount(sid)>0;
+function updateFab(){const n=shops().reduce((a,s)=>a+unreadCount(s.storeId),0);const c=$('chatCnt');c.textContent=n>99?'99+':n;c.classList.toggle('hidden',!n)}
+function previewOf(l){return l.text||'Tin nhắn đã được thu hồi'}
+function renderChatList(){
+  if(!started) return;
+  const q=norm($('chatSearch').value);
+  const S=shops().filter(s=>!q||norm(s.name+' '+s.storeId).includes(q)).sort((a,b)=>{
+    const ta=(lastOf(a.storeId)||{}).time||0, tb=(lastOf(b.storeId)||{}).time||0;
+    return (unreadCount(b.storeId)>0)-(unreadCount(a.storeId)>0) || tb-ta;
+  });
+  $('chatRooms').innerHTML=S.map(s=>{const l=lastOf(s.storeId),u=unreadCount(s.storeId);
+    return `<div class="room ${currentRoom===s.storeId?'on':''}" onclick="openChat('${esc(s.storeId)}')">
+      <div style="min-width:0;flex:1"><div class="nm">${esc(s.name)}</div><div class="lm">${l?esc((l.sender==='seller'?'':'Bạn: ')+previewOf(l)):'Chưa nhắn tin — bấm để mở'}</div></div>
+      ${u?`<span class="bd">${u>99?'99+':u}</span>`:(!l?'<span class="nw">MỚI</span>':'')}</div>`}).join('')||'<div class="empty">Chưa có shop nào đăng ký</div>';
+  updateFab();
+}
+
+/* ----- Mẫu câu nhanh ----- */
+const QUICK=[
+  ['👋 Chào mừng', n=>welcomeText(n)],
+  ['⚠️ Nhắc quy định', n=>`Chào ${n}, admin nhắc shop: vui lòng không đăng bán hàng cấm, hàng giả/nhái, thuốc không rõ nguồn gốc hoặc sản phẩm trái quy định pháp luật. Vi phạm có thể bị ẩn sản phẩm hoặc khóa shop.`],
+  ['🙏 Cần hỗ trợ?', n=>`Chào ${n}, shop cần admin hỗ trợ gì cứ nhắn ở đây nhé! 💜`]
+];
+function welcomeText(name){return `Chào mừng ${name} đến với S-STORES! 🎉 Mình là Admin tổng. Chúc shop bán hàng thuận lợi. Cần hỗ trợ gì, shop cứ nhắn cho mình tại đây nhé! 💜 Lưu ý: vui lòng không đăng bán hàng cấm hoặc hàng trái quy định pháp luật.`}
+function renderQuick(sid){
+  const s=shops().find(x=>x.storeId===sid); const n=s?s.name:'shop';
+  const q=$('chatQuick'); q.classList.remove('hidden');
+  q.innerHTML=QUICK.map((x,i)=>`<button type="button" data-i="${i}">${x[0]}</button>`).join('');
+  q.querySelectorAll('button').forEach(b=>b.onclick=()=>{$('chatInput').value=QUICK[b.dataset.i][1](n);$('chatInput').focus()});
+}
+
+/* ----- Nội dung 1 tin nhắn (admin = phía "customer" trong phòng chat) ----- */
+function msgInner(x){
+  const me=x.sender==='customer';
+  const t=esc(x.timestamp||'');
+  if(x.recalled) return `<div class="msg-row ${me?'own':''}"><div>Tin nhắn đã được thu hồi</div></div><small>${t}</small>`;
+  const st=me?(x.read?' | Đã xem':' | Đã gửi'):'';
+  const menu=me?`<div class="msg-menu-wrap"><button class="msg-dots" onclick="toggleMsgMenu(event,this)" title="Tùy chọn"><i class="fas fa-ellipsis-h"></i></button><div class="msg-menu hidden"><button onclick="recallMsg('${esc(x.id)}')"><i class="fas fa-undo"></i> Thu hồi</button></div></div>`:'';
+  return `<div class="msg-row ${me?'own':''}">${menu}<div>${esc(x.text)}</div></div><small>${t}${st}</small>`;
+}
+function closeAllMsgMenus(){document.querySelectorAll('.msg-menu').forEach(m=>m.classList.add('hidden'))}
+function toggleMsgMenu(ev,btn){ev.stopPropagation();const m=btn.parentElement.querySelector('.msg-menu');const was=m.classList.contains('hidden');closeAllMsgMenus();if(was)m.classList.remove('hidden')}
+document.addEventListener('click',closeAllMsgMenus);
+
+async function recallMsg(id){
+  closeAllMsgMenus();
+  if(!currentRoom||!confirm('Thu hồi tin nhắn này? Cả hai bên sẽ không còn thấy nội dung.')) return;
+  const ref=db.ref(`chats/${roomId(currentRoom)}/messages`);
+  try{
+    const snap=await ref.once('value'); let key=null,msg=null,lastKey=null;
+    snap.forEach(c=>{lastKey=c.key; if(String(c.val().id)===String(id)){key=c.key;msg=c.val()}});
+    if(!key) return toast('Không tìm thấy tin nhắn');
+    if(msg.sender!=='customer') return toast('Bạn chỉ thu hồi được tin của mình');
+    await ref.child(key).update({recalled:true,text:'',recalledAt:Date.now()});
+    if(key===lastKey) await db.ref(`chats/${roomId(currentRoom)}/lastMessage`).update({text:'Tin nhắn đã được thu hồi'});
+    toast('Đã thu hồi tin nhắn');
+  }catch(e){toast('Không thu hồi được: '+e.message)}
+}
+
+/* Đánh dấu đã xem các tin của shop */
+async function markSellerRead(sid){
+  const ref=db.ref(`chats/${roomId(sid)}/messages`);
+  try{
+    const snap=await ref.once('value'); const up={};
+    snap.forEach(c=>{const m=c.val(); if(m&&m.sender==='seller'&&!m.read) up[c.key+'/read']=true});
+    if(Object.keys(up).length) await ref.update(up);
+  }catch(e){}
+}
+
+function openChat(sid){
+  $('chatPanel').classList.remove('hidden'); $('chatPanel').classList.add('inroom');
+  currentRoom=sid;
+  const s=shops().find(x=>x.storeId===sid);
+  $('chatTitle').textContent=s?s.name:sid; $('chatForm').classList.remove('hidden');
+  renderQuick(sid);
+  if(roomRef) roomRef.off();
+  roomRef=db.ref(`chats/${roomId(sid)}/messages`).limitToLast(200);
+  roomRef.on('value',snap=>{
+    if(currentRoom!==sid) return;
+    const m=Object.values(snap.val()||{}).sort((a,b)=>(a.id||0)-(b.id||0));
+    const box=$('chatMsgs'); const atBottom=box.scrollHeight-box.scrollTop-box.clientHeight<80;
+    box.innerHTML=m.length?m.map(x=>`<div class="msg ${x.sender==='customer'?'me':'them'} ${x.recalled?'rc':''}" data-id="${esc(x.id)}">${msgInner(x)}</div>`).join('')
+      :'<div class="empty">Chưa có tin nhắn. Bấm "👋 Chào mừng" bên dưới để gửi lời chào 👋</div>';
+    if(atBottom||m.length) box.scrollTop=box.scrollHeight;
+    if(m.some(x=>x.sender==='seller'&&!x.read)) markSellerRead(sid);
+  });
+  renderChatList(); $('chatInput').focus();
+}
+$('chatForm').addEventListener('submit',e=>{e.preventDefault();const t=$('chatInput').value.trim();if(!t||!currentRoom)return;$('chatInput').value='';sendToShop(currentRoom,t)});
+async function sendToShop(sid,text){
+  const rid=roomId(sid);
+  try{
+    await db.ref(`chats/${rid}/messages`).push({id:Date.now(),text,sender:'customer',senderName:'Admin tổng',senderPhone:'ADMIN',timestamp:new Date().toLocaleString('vi-VN'),time:Date.now(),read:false});
+    await db.ref(`chats/${rid}/lastMessage`).set({text,time:Date.now(),sender:'customer'});
+    await db.ref(`chats/${rid}/unreadCount`).transaction(c=>(c||0)+1);
+    await db.ref(`chats/${rid}`).update({customerName:'👑 Admin tổng S-STORES',customerPhone:'ADMIN'});
+  }catch(e){toast('Không gửi được: '+e.message)}
+}
+function notifyShop(sid,text){return sendToShop(sid,text)}
+
+/* ===== Định dạng mọi bảng: cột rộng cố định theo tiêu đề, vạch ngăn mờ, căn trái/giữa ===== */
+const LT_W={}, LT_LEFT=new Set();
+Object.entries({'#':60,'Ảnh':90,'Tên SP':240,'Tên combo':240,'Tên':240,'Shop':200,'Tài khoản':180,'Đăng ký':140,'SP':80,'Combo':90,'Đơn':140,
+ 'Trạng thái':140,'Sản phẩm':260,'Giá bán':130,'Giá nhập':130,'Lời':120,'Lợi nhuận':140,'Loại':150,'SL còn trong kho':170,'Đã nhập kho':130,
+ 'Đã bán':110,'Cần nhập':120,'Thuộc tính':230,'Vận chuyển':170,'Thành phần':300,'Khách':180,'Mặt hàng':300,'Thanh toán':170,'Tổng':140,
+ 'Hoàn thành':130,'Hủy':80,'SP bán':100,'SP nhập':100,'Doanh thu':150,'Tiền nhập':150,'LN ước tính':150,'Đã nhập':110,'Tổng nhập':120,'Còn lại':110,
+ 'SL':90,'Thành tiền':150,'Thời gian':170,'Đơn giá':130,'Kho':110,'Thao tác':150}).forEach(([k,v])=>LT_W[norm(k)]=v);
+['Tên SP','Tên combo','Tên','Shop','Tài khoản','Sản phẩm','Loại','Thuộc tính','Thành phần','Khách','Mặt hàng','Ghi chú'].forEach(k=>LT_LEFT.add(norm(k)));
+function styleTable(t){
+  if(t.dataset.lt||!t.tHead||!t.tHead.rows.length) return; t.dataset.lt='1';
+  const ths=[...t.tHead.rows[0].cells], left=[]; let total=0;
+  const cg=document.createElement('colgroup');
+  ths.forEach((th,i)=>{
+    const k=norm(th.textContent.trim());
+    let w=LT_W[k]; if(w==null) w=(k===''?(i===ths.length-1?170:80):140);
+    total+=w; const c=document.createElement('col'); c.style.width=w+'px'; cg.appendChild(c);
+    const l=LT_LEFT.has(k); left.push(l); if(l) th.classList.add('ta-l');
+  });
+  t.insertBefore(cg,t.firstChild);
+  t.classList.add('lt'); t.style.minWidth=total+'px';
+  [...t.tBodies].forEach(tb=>[...tb.rows].forEach(r=>{ let c=0; [...r.cells].forEach(td=>{ if(td.colSpan===1&&left[c]) td.classList.add('ta-l'); c+=td.colSpan; }); }));
+}
+function styleAllTables(){ document.querySelectorAll('#view table:not([data-lt]), #modalRoot table:not([data-lt])').forEach(styleTable); }
+['view','modalRoot'].forEach(id=>{ const el=$(id); if(el) new MutationObserver(styleAllTables).observe(el,{childList:true,subtree:true}); });
+styleAllTables();
+</script>
+</body>
+</html>

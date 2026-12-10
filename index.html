@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <!-- UX kit: theme + nhận biết máy yếu (chạy sớm) -->
+    <script src="ux-boot.js"></script>
+    <!-- Swarm Rebuild: hiệu ứng mở màn lắp ráp giao diện (chạy sau ux-boot, trước ux-fx) -->
+    <script src="swarm-rebuild.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>S-STORES - Tạo cửa hàng online miễn phí</title>
+    
+    <!-- ===== PRECONNECT ===== -->
+    <link rel="preconnect" href="https://cdn.tailwindcss.com">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+    <link rel="preconnect" href="https://www.gstatic.com">
+    
+        <!-- ===== FONT GOOGLE ===== -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- ===== PWA MANIFEST ===== -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0b0f19">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="S-STORES">
+    
+    <!-- ===== ICONS ===== -->
+    <link rel="icon" type="image/png" sizes="192x192" href="https://i.ibb.co/dJxJHqB9/logo-icon-192.png">
+    <link rel="apple-touch-icon" href="https://i.ibb.co/dJxJHqB9/logo-icon-192.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="https://i.ibb.co/dJxJHqB9/logo-icon-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="https://i.ibb.co/dJxJHqB9/logo-icon-192.png">
+    <link rel="apple-touch-icon" sizes="167x167" href="https://i.ibb.co/dJxJHqB9/logo-icon-192.png">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              game: {
+                bg: '#0b0f19',
+                card: '#131b2e',
+                hover: '#1e293b',
+                border: '#1f2937',
+                primary: '#8b5cf6',
+                secondary: '#10b981',
+                accent: '#ec4899'
+              }
+            },
+            fontFamily: {
+              sans: ['Outfit', 'Inter', 'sans-serif']
+            }
+          }
+        }
+      }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>      
+      body {
+        font-family: 'Outfit', 'Inter', sans-serif;
+        background: #0b0f19;
+      }
+      .shadow-glow-purple {
+        box-shadow: 0 0 15px -3px rgba(139, 92, 246, 0.4);
+      }
+      .shadow-glow-green {
+        box-shadow: 0 0 15px -3px rgba(16, 185, 129, 0.4);
+      }
+      /* Custom Scrollbars */
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #0b0f19;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #1f2937;
+        border-radius: 3px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #8b5cf6;
+      }
+
+      .btn-pulse {
+        position: relative;
+        overflow: hidden;
+        animation: pulseGlow 2s ease-in-out infinite;
+      }
+      
+      .btn-pulse::before {
+        content: '';
+        position: absolute;
+        inset: -2px;
+        border-radius: 1rem;
+        background: linear-gradient(135deg, #8b5cf6, #ec4899, #8b5cf6);
+        background-size: 300% 300%;
+        z-index: -1;
+        animation: gradientMove 3s ease-in-out infinite;
+        filter: blur(8px);
+        opacity: 0;
+        transition: opacity 0.5s ease;
+      }
+      
+      .btn-pulse:hover::before {
+        opacity: 1;
+      }
+      
+      @keyframes gradientMove {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+      }
+      
+      @keyframes pulseGlow {
+        0%, 100% {
+            box-shadow: 0 0 20px -5px rgba(139, 92, 246, 0.3);
+        }
+        50% {
+            box-shadow: 0 0 40px -5px rgba(139, 92, 246, 0.6), 0 0 60px -10px rgba(236, 72, 153, 0.3);
+        }
+      }
+      
+      .btn-pulse:active {
+        transform: scale(0.95) !important;
+        transition: transform 0.1s ease;
+      }
+
+      /* PWA Install Banner Animation */
+      @keyframes slideUp {
+        from { transform: translateY(100%); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+      }
+      .animate-slide-up {
+        animation: slideUp 0.5s ease-out forwards;
+      }
+
+      /* Floating particles */
+      .particle {
+        position: absolute;
+        border-radius: 50%;
+        pointer-events: none;
+        background: rgba(139, 92, 246, 0.15);
+        animation: floatParticle 20s infinite ease-in-out;
+      }
+      
+      @keyframes floatParticle {
+        0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.3; }
+        25% { transform: translate(100px, -50px) scale(1.5); opacity: 0.6; }
+        50% { transform: translate(-50px, 80px) scale(0.8); opacity: 0.2; }
+        75% { transform: translate(80px, 30px) scale(1.2); opacity: 0.5; }
+      }
+    </style>
+    <!-- UX kit: giao diện dùng chung + chế độ tiết kiệm -->
+    <link rel="stylesheet" href="ux-theme.css">
+    <script src="ux-fx.js" defer></script>
+</head>
+<!-- Firebase App (the core Firebase SDK) -->
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<!-- Firebase Realtime Database -->
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<!-- Firebase Storage (để lưu ảnh thay vì Base64) -->
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
+
+<script>
+  // Cấu hình Firebase của bạn
+  const firebaseConfig = {
+    apiKey: "AIzaSyDbzHvxBT1mGGIrda2b_JxinZrFTxHM3Hc",
+    authDomain: "fir-s-stores-2007.firebaseapp.com",
+    databaseURL: "https://fir-s-stores-2007-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "fir-s-stores-2007",
+    storageBucket: "fir-s-stores-2007.firebasestorage.app",
+    messagingSenderId: "325985274783",
+    appId: "1:325985274783:web:9601cc0ef9b3ee503ecbaa",
+    measurementId: "G-YH3DV15NT7"
+  };
+
+  // Khởi tạo Firebase
+  if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+  }
+  const db = firebase.database();
+  const storage = firebase.storage();
+</script>
+
+<body class="min-h-screen">
+    <div class="min-h-screen flex flex-col relative overflow-hidden bg-game-bg text-slate-100">
+        <!-- Background decorative glows -->
+        <div class="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] rounded-full bg-game-primary/10 blur-[120px] pointer-events-none"></div>
+        <div class="absolute bottom-[-10%] right-[-10%] w-[60%] h-[60%] rounded-full bg-game-accent/5 blur-[150px] pointer-events-none"></div>
+
+        <!-- Floating Particles -->
+        <div class="particle w-32 h-32 top-[10%] left-[5%]" style="animation-delay: 0s;"></div>
+        <div class="particle w-24 h-24 bottom-[20%] right-[8%]" style="animation-delay: -5s;"></div>
+        <div class="particle w-40 h-40 top-[50%] left-[80%]" style="animation-delay: -10s;"></div>
+        <div class="particle w-16 h-16 bottom-[40%] left-[15%]" style="animation-delay: -15s;"></div>
+
+        <!-- ===== PWA INSTALL BANNER ===== -->
+        <div id="pwaInstallBanner" class="hidden fixed bottom-0 left-0 right-0 z-[200] bg-game-card/95 backdrop-blur-lg border-t-2 border-game-primary shadow-2xl p-4 flex items-center justify-between animate-slide-up">
+            <div class="flex items-center gap-4">
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-game-primary to-game-accent flex items-center justify-center shadow-glow-purple flex-shrink-0">
+                    <i class="fas fa-shopping-bag text-white text-2xl"></i>
+                </div>
+                <div>
+                    <p class="font-black text-white text-sm tracking-wider">THÊM S-STORES VÀO MÀN HÌNH CHÍNH</p>
+                    <p class="text-xs text-slate-400">Trải nghiệm như một app thực thụ, truy cập nhanh hơn</p>
+                </div>
+            </div>
+            <div class="flex gap-2 flex-shrink-0">
+                <button onclick="dismissPWAInstall()" class="text-slate-400 hover:text-white text-sm px-3 py-2 rounded-lg transition">Bỏ qua</button>
+                <button onclick="installPWA()" id="pwaInstallBtn" class="bg-gradient-to-r from-game-primary to-indigo-600 text-white px-5 py-2.5 rounded-xl text-sm font-bold hover:shadow-glow-purple transition-all duration-300 transform hover:scale-105">
+                    <i class="fas fa-download mr-2"></i> Cài đặt
+                </button>
+            </div>
+        </div>
+
+        <nav class="bg-game-bg/85 backdrop-blur-md border-b border-game-border sticky top-0 z-50">
+            <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-game-primary to-game-accent flex items-center justify-center shadow-glow-purple">
+                        <i class="fas fa-shopping-bag text-white text-xl"></i>
+                    </div>
+                    <span class="ux-logo-rainbow text-2xl font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-game-primary via-purple-400 to-game-accent">S-STORES</span>
+                </div>
+            </div>
+        </nav>
+
+        <div class="flex-1 flex items-center justify-center px-4 py-20 relative z-10">
+            <div class="text-center max-w-3xl mx-auto">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-game-primary/10 border border-game-primary/30 text-game-primary text-xs font-bold uppercase tracking-widest mb-6">
+                    <span class="w-2 h-2 rounded-full bg-game-secondary animate-pulse"></span>
+                    Nền tảng thương mại điện tử thế hệ mới
+                </div>
+                <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black tracking-wider bg-gradient-to-br from-white to-gray-300 bg-clip-text text-transparent leading-[1.2] pb-2">
+                    <span class="block">Bán Hàng</span>
+                    <span class="block">Chưa Bao Giờ</span>
+                    <span class="block text-4xl sm:text-5xl md:text-6xl lg:text-7xl">Dễ Dàng Hơn</span>
+                </h1>
+                <p class="text-slate-400 text-lg md:text-xl mb-10 max-w-2xl mx-auto leading-relaxed">
+                    Tạo cửa hàng online miễn phí, quản lý sản phẩm chuyên nghiệp, thiết kế combo hấp dẫn và theo dõi doanh thu thời gian thực. Nhận link riêng gửi khách hàng ngay hôm nay.
+                </p>
+                <div class="flex flex-col gap-4 justify-center items-center w-full">
+                    <a href="register.html" data-ux-slide="Kéo để tạo cửa hàng" data-ux-slide-done="Đang mở..." class="btn-pulse bg-gradient-to-r from-game-primary to-indigo-600 hover:from-game-primary hover:to-game-accent text-white px-10 py-5 rounded-2xl font-black text-lg transition duration-300 transform hover:scale-105 shadow-glow-purple tracking-widest uppercase flex items-center gap-3 relative z-10">
+                        🚀 Tạo cửa hàng ngay
+                    </a>
+                    <p class="text-xs text-slate-500 text-center max-w-xs">
+                        💡 <span class="text-amber-400">Gợi ý:</span> Nên sử dụng máy tính để quản lý cửa hàng tốt hơn
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div id="how-it-works" class="bg-game-card/30 border-t border-game-border py-20 px-4 relative z-10">
+            <div class="max-w-6xl mx-auto">
+                <h2 class="text-3xl md:text-4xl font-black text-center mb-16 text-transparent bg-clip-text bg-gradient-to-r from-white to-slate-400 uppercase tracking-widest">
+                    CÁCH HOẠT ĐỘNG
+                </h2>
+                <div class="grid md:grid-cols-3 gap-8">
+                    <div class="bg-game-card border border-game-border/80 p-8 rounded-2xl text-center hover:border-game-primary hover:shadow-glow-purple transition duration-300 transform hover:-translate-y-1">
+                        <div class="w-16 h-16 bg-game-primary/10 rounded-2xl border border-game-primary/30 flex items-center justify-center mx-auto mb-6 shadow-glow-purple">
+                            <span class="text-2xl font-black text-game-primary">01</span>
+                        </div>
+                        <h3 class="font-black text-xl mb-3 text-white uppercase tracking-wider">Đăng ký tài khoản</h3>
+                        <p class="text-slate-400 leading-relaxed">Tạo tài khoản quản lý người bán nhanh chóng và hoàn toàn miễn phí.</p>
+                    </div>
+                    <div class="bg-game-card border border-game-border/80 p-8 rounded-2xl text-center hover:border-game-primary hover:shadow-glow-purple transition duration-300 transform hover:-translate-y-1">
+                        <div class="w-16 h-16 bg-game-accent/10 rounded-2xl border border-game-accent/30 flex items-center justify-center mx-auto mb-6 shadow-glow-purple">
+                            <span class="text-2xl font-black text-game-accent">02</span>
+                        </div>
+                        <h3 class="font-black text-xl mb-3 text-white uppercase tracking-wider">Thêm sản phẩm & combo</h3>
+                        <p class="text-slate-400 leading-relaxed">Đăng tải hình ảnh, thiết lập thuộc tính phân loại, và tạo các gói combo hấp dẫn.</p>
+                    </div>
+                    <div class="bg-game-card border border-game-border/80 p-8 rounded-2xl text-center hover:border-game-primary hover:shadow-glow-purple transition duration-300 transform hover:-translate-y-1">
+                        <div class="w-16 h-16 bg-game-secondary/10 rounded-2xl border border-game-secondary/30 flex items-center justify-center mx-auto mb-6 shadow-glow-green">
+                            <span class="text-2xl font-black text-game-secondary">03</span>
+                        </div>
+                        <h3 class="font-black text-xl mb-3 text-white uppercase tracking-wider">Nhận link & bán hàng</h3>
+                        <p class="text-slate-400 leading-relaxed">Gửi link cửa hàng riêng biệt của bạn cho khách hàng và bắt đầu nhận đơn.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="bg-game-card/60 border-t border-game-border/60 text-slate-500 py-8 text-center text-xs tracking-wider relative z-10">
+            <p class="mb-2">© 2026 S-STORES - NỀN TẢNG TẠO CỬA HÀNG ONLINE CHUYÊN NGHIỆP</p>
+            <p>Thiết kế bởi <b class="text-game-primary font-bold">Cao Nguyễn Hồng Phi</b></p>
+        </footer>
+    </div>
+
+    <script>
+        // ===== PWA INSTALL =====
+        let deferredPrompt = null;
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            // Kiểm tra đã dismiss chưa
+            if (localStorage.getItem('pwa_banner_dismissed') !== 'true') {
+                document.getElementById('pwaInstallBanner').classList.remove('hidden');
+            }
+        });
+
+        window.addEventListener('appinstalled', () => {
+            document.getElementById('pwaInstallBanner').classList.add('hidden');
+            showToast('🎉 S-STORES đã được cài đặt thành công!', 'success');
+        });
+
+        function installPWA() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        document.getElementById('pwaInstallBanner').classList.add('hidden');
+                        localStorage.setItem('pwa_installed', 'true');
+                    }
+                    deferredPrompt = null;
+                });
+            } else {
+                // Fallback: hướng dẫn người dùng cách cài đặt thủ công
+                showToast('📱 Nhấn vào biểu tượng chia sẻ ở trình duyệt và chọn "Thêm vào màn hình chính"', 'info');
+            }
+        }
+
+        function dismissPWAInstall() {
+            document.getElementById('pwaInstallBanner').classList.add('hidden');
+            localStorage.setItem('pwa_banner_dismissed', 'true');
+        }
+
+        // Kiểm tra đã cài đặt chưa
+        if (localStorage.getItem('pwa_installed') === 'true') {
+            document.getElementById('pwaInstallBanner').classList.add('hidden');
+        }
+
+        // Toast notification
+        function showToast(msg, type) {
+            let toast = document.createElement('div');
+            toast.className = `fixed bottom-20 left-1/2 -translate-x-1/2 z-[300] px-4 py-2 rounded-lg text-white text-sm ${type === 'success' ? 'bg-green-500' : 'bg-blue-500'} transition-opacity duration-300 max-w-md text-center font-medium`;
+            toast.innerText = msg;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3500);
+        }
+
+        // ===== REGISTER SERVICE WORKER =====
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(reg => console.log('✅ Service Worker registered!', reg))
+                    .catch(err => console.log('❌ Service Worker registration failed:', err));
+            });
+        }
+
+// ===== KHÓA ZOOM CỨNG 100% =====
+(function() {
+    'use strict';
+
+    // 1. Ngăn pinch zoom
+    document.addEventListener('touchmove', function(e) {
+        if (e.touches && e.touches.length > 1) {
+            e.preventDefault();
+            return false;
+        }
+    }, { passive: false });
+
+    // 2. Ngăn double-tap zoom
+    let lastTouchEnd = 0;
+    document.addEventListener('touchend', function(e) {
+        const now = performance.now();
+        if (now - lastTouchEnd <= 350) {
+            e.preventDefault();
+            return false;
+        }
+        lastTouchEnd = now;
+    }, { passive: false });
+
+    // 3. Ngăn gesture events (iOS)
+    ['gesturestart', 'gesturechange', 'gestureend'].forEach(function(event) {
+        document.addEventListener(event, function(e) {
+            e.preventDefault();
+            return false;
+        }, { passive: false });
+    });
+
+    // 4. Ngăn zoom bằng keyboard (desktop)
+    document.addEventListener('keydown', function(e) {
+        if ((e.ctrlKey || e.metaKey) && (e.key === '+' || e.key === '-' || e.key === '=' || e.key === '0')) {
+            e.preventDefault();
+            return false;
+        }
+    });
+
+    // 5. Ngăn wheel zoom (desktop)
+    document.addEventListener('wheel', function(e) {
+        if (e.ctrlKey || e.metaKey) {
+            e.preventDefault();
+            return false;
+        }
+    }, { passive: false });
+
+    // 6. Ngăn zoom trên iframe/contenteditable
+    document.querySelectorAll('iframe, [contenteditable="true"]').forEach(function(el) {
+        el.addEventListener('touchstart', function(e) {
+            if (e.touches.length > 1) {
+                e.preventDefault();
+                return false;
+            }
+        }, { passive: false });
+    });
+
+    // 7. CSS động - áp dụng trực tiếp
+    var style = document.createElement('style');
+    style.textContent = `
+        html, body {
+            touch-action: pan-y pan-x !important;
+            -webkit-text-size-adjust: 100% !important;
+            text-size-adjust: 100% !important;
+            overscroll-behavior: none !important;
+        }
+        * {
+            touch-action: manipulation !important;
+            -webkit-touch-callout: none !important;
+            -webkit-user-drag: none !important;
+        }
+        img, video, canvas, iframe, svg {
+            touch-action: none !important;
+        }
+        input, select, textarea, button {
+            font-size: 16px !important;
+        }
+        a, button, .clickable, [role="button"] {
+            touch-action: manipulation !important;
+            -webkit-tap-highlight-color: transparent !important;
+        }
+    `;
+    document.head.appendChild(style);
+
+    // 8. Fix cho iOS - ngăn zoom khi focus vào input
+    var inputs = document.querySelectorAll('input, textarea, select');
+    inputs.forEach(function(input) {
+        input.addEventListener('focus', function() {
+            // iOS sẽ không zoom nếu font-size >= 16px
+            this.style.fontSize = '16px';
+        });
+        input.addEventListener('touchend', function(e) {
+            // Ngăn zoom khi chạm vào input
+            if (e.touches && e.touches.length > 1) {
+                e.preventDefault();
+                return false;
+            }
+        }, { passive: false });
+    });
+
+    // 9. Kiểm tra và fix lại sau khi DOM thay đổi
+    if (window.MutationObserver) {
+        var observer = new MutationObserver(function() {
+            // Re-apply cho các phần tử mới
+            document.querySelectorAll('input, textarea, select, iframe, [contenteditable="true"]').forEach(function(el) {
+                if (!el.dataset.zoomFixed) {
+                    el.dataset.zoomFixed = 'true';
+                    el.addEventListener('touchstart', function(e) {
+                        if (e.touches.length > 1) {
+                            e.preventDefault();
+                            return false;
+                        }
+                    }, { passive: false });
+                }
+            });
+        });
+        observer.observe(document.body, { childList: true, subtree: true });
+    }
+
+    console.log('🔒 Zoom đã bị khóa cứng 100%');
+})();
+
+    </script>
+</body>
+</html>
